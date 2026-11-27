@@ -10,6 +10,8 @@ La carga cuenta palabras de texto, excluyendo fórmulas. El cálculo de lectura 
 
 {{PRESENTER_LOAD}}
 
+La diapositiva 15 añade un cierre matemático con guion ampliado al final del bloque de la Persona 3. Su texto se presenta por separado y no está incluido en los tiempos de la tabla anterior.
+
 En cada paso, **En pantalla** indica qué señalar; **Decir** propone el discurso; **Fórmula y ejemplo** desarrolla el razonamiento; **Cuidado** delimita lo que puede afirmarse. Ensayen también las transiciones entre personas. Los tiempos de lectura son orientativos: las demostraciones y las preguntas requieren tiempo adicional.
 
 El PDF menciona pestañas de una rama local —Suma de celdas, Costo, Paper vs port y Demo numérica—. Sus explicaciones se incorporan aquí como ejemplos de apoyo. Las indicaciones “En pantalla” corresponden a los controles de la web publicada; no dependen de tener esas pestañas adicionales.

@@ -80,4 +80,4 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 **Decir.** “Nuestro aporte es una implementación explicable y una adaptación de datos. Conectamos el artículo y su código con matrices verificables, geometrías y demostraciones. Los operadores y el planteamiento se atribuyen a sus autores. Conservamos el caso original para distinguirlo de nuestras nuevas adquisiciones.”
 
-**Cierre.** “El tiempo de traslado no incluye visitas; el costo de Lima es simulado y el de Estambul es histórico. Presentamos una mejor solución encontrada, con sus supuestos y limitaciones, y no una garantía de la mejor jornada turística posible.”
+**Transición al cierre matemático.** “El tiempo de traslado no incluye visitas; el costo de Lima es simulado y el de Estambul es histórico. Con estas condiciones claras, terminamos demostrando qué conserva el algoritmo y cuándo mejora el fitness.”

@@ -12,7 +12,9 @@ Presentación interactiva en español del algoritmo genético de Şehab y Turan 
 
 ## Presentar
 
-El selector superior cambia el caso sin perder la diapositiva. Actualiza mapa, dataset, fórmulas, cromosomas, presupuesto, moneda y descargas. Catorce diapositivas: problema, pipeline, datos, población, fitness, selección, COX, fundamento de COX, mutación, reemplazo, evolución, resultado, código completo y fuentes.
+El selector superior cambia el caso sin perder la diapositiva. Actualiza mapa, dataset, fórmulas, cromosomas, presupuesto, moneda y descargas. Quince diapositivas: problema, pipeline, datos, población, fitness, selección, COX, fundamento de COX, mutación, reemplazo, evolución, resultado, código completo, fuentes y demostración del fitness.
+
+La última diapositiva (`#mejora-fitness`) demuestra que el mejor fitness no disminuye por el reemplazo elitista y aumenta cuando aparece un hijo superior. Cita Goldberg p. 115 y distingue la mejora esperada condicional de una garantía global. `docs/guide-fitness-proof.md` incorpora al guion publicado una explicación ampliada de todas las variables y de cada paso de la prueba.
 
 Flechas: navegar. `F`: pantalla completa. `N`: notas. `Esc`: cerrar notas/índice. En el editor de código, las teclas de navegación desplazan el código.
 

@@ -18,8 +18,9 @@ def assemble_guide():
         words = len(re.findall(r'\b\w+\b', re.sub(MATH, '', part, flags=re.S)))
         table.append(f'| Persona {index} | {slides} | {words} palabras | {words / 130:.1f} min |')
     opening = (ROOT / 'docs/guide-opening.md').read_text().replace('{{PRESENTER_LOAD}}', '\n'.join(table))
+    proof = (ROOT / 'docs/guide-fitness-proof.md').read_text()
     questions = (ROOT / 'docs/guide-questions.md').read_text()
-    return '\n\n'.join([opening, *parts, questions])
+    return '\n\n'.join([opening, *parts, proof, questions])
 
 
 def protect_math(source):
