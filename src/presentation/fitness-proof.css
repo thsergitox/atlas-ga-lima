@@ -14,8 +14,13 @@
 .fitness-example-table th{font-weight:600}
 .fitness-example-table td:last-child{color:var(--green);font-weight:600}
 .fitness-proof-limit{color:var(--blue);font-size:15px}
+.fitness-proof-step{padding:16px 0;border-bottom:1px solid var(--line)}
+.fitness-proof-step summary{font-size:18px;font-weight:600;cursor:pointer;min-height:44px;align-content:center;color:var(--blue)}
+.fitness-proof-step[open] summary{margin-bottom:12px}
+.fitness-proof-step .proof-formula{font-size:14px}
 .slide-mejora-fitness .formula-caption{font-size:15px;line-height:1.55;color:var(--muted);margin-top:22px;max-width:59ch}
 .slide-mejora-fitness .hero-reference{gap:12px}
 @media(max-width:1100px){.stage .fitness-proof-panel{padding:24px 20px}.proof-formula{font-size:14px}}
 @media(max-width:900px){.presentation.slide-mejora-fitness .visual{height:auto;min-height:0}.stage .fitness-proof-panel{padding:28px 24px}}
 @media(max-width:520px){.stage .fitness-proof-panel{padding:24px 18px}.fitness-proof-panel h2{font-size:21px}.proof-formula{font-size:12px}.fitness-example-table th,.fitness-example-table td{padding:10px 6px;font-size:14px}}
+@media(max-width:520px){.fitness-proof-step summary{font-size:16px}.fitness-proof-step .proof-formula{font-size:12px}}

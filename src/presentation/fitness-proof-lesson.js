@@ -1,9 +1,9 @@
 export function fitnessProofLesson() {
   return {
     id: 'mejora-fitness', label: 'Demostración del fitness', title: 'Conservar lo mejor.\nMejorar cuando aparece.',
-    lead: 'El reemplazo elitista conserva el mejor fitness de padres e hijos. Si aparece una ruta superior, esa mejora sobrevive.',
-    insight: 'Pₜ contiene los 100 padres; Oₜ, los 100 hijos después de la mutación. bₜ es el mejor fitness de los padres y yₜ, el mejor de los hijos.',
-    formula: String.raw`\begin{gathered}P_{t+1}=\operatorname{Top}_{100}(P_t\uplus O_t)\\[1em]b_{t+1}=\max(b_t,y_t)\ge b_t\end{gathered}`,
+    lead: 'El reemplazo elitista conserva o mejora cada fitness de la población ordenada, su máximo y su promedio. La mejora estricta tiene condiciones precisas.',
+    insight: 'Pₜ: los 100 padres. Oₜ: los 100 hijos mutados. bₜ e yₜ: sus respectivos máximos. F̄ₜ: el promedio poblacional. La prueba está desarrollada a la derecha.',
+    formula: String.raw`\begin{gathered}P_{t+1}=\operatorname{Top}_{100}(P_t\uplus O_t)\\[.7em]b_{t+1}=\max(b_t,y_t)\ge b_t\\[.7em]\bar F_{t+1}\ge\bar F_t\end{gathered}`,
     formulaCaption: 'La unión ⊎ concatena las dos poblaciones y admite duplicados. Top₁₀₀ conserva los cien mayores fitness. Las matrices, el presupuesto y la evaluación se mantienen fijos.',
     referenceLabel: 'Elitismo en Goldberg y adaptación al programa',
     references: [
