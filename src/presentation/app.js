@@ -13,9 +13,10 @@ import { mutation } from './mutation-stage.js';
 import { evolution } from './evolution-stage.js';
 import { sources } from './sources-stage.js';
 import { fitnessProof } from './fitness-proof-stage.js';
+import { coxProof } from './cox-proof-stage.js';
 
 const $ = selector => document.querySelector(selector);
-const stages = [intro, pipeline, dataset, population, fitness, selection, crossing, foundation, mutation, replacement, evolution, result, completeCode, sources, fitnessProof];
+const stages = [intro, pipeline, dataset, population, fitness, selection, crossing, foundation, mutation, replacement, evolution, result, completeCode, sources, fitnessProof, coxProof];
 let lessons = [];
 let index = 0;
 let cleanup = () => {};
@@ -75,7 +76,7 @@ function go(nextIndex, focus = false) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     $('.lesson').animate([{ opacity: 0.7, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 350, easing: 'cubic-bezier(.16,1,.3,1)' });
   }
-  if (focus) $('#slide-title').focus({ preventScroll: true });
+  if (focus) $(lessons[index].id === 'codigo' ? '#execution-code-title' : '#slide-title').focus({ preventScroll: true });
   announce(`Diapositiva ${index + 1} de ${lessons.length}: ${lessons[index].label}`);
 }
 

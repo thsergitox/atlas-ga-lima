@@ -1,5 +1,6 @@
 import { foundationLesson } from './foundation-lesson.js';
 import { fitnessProofLesson } from './fitness-proof-lesson.js';
+import { coxProofLesson } from './cox-proof-lesson.js';
 
 const upstream = 'https://github.com/Arbues/ga-itinerary-planning-pc3/blob/e84ed98c8ecd65bf269da847ee26147f1f282d70/Turism_Istanbul/';
 
@@ -78,12 +79,13 @@ export function getLessons(p) {
       lead: 'Compara la mejor ruta de la población inicial con la mejor encontrada al terminar esta ejecución.', insight: p.dataNote,
       ...local('evolution.py'), code: 'initial = population[0].copy()\n# ejecutar 100 generaciones\nfinal = history[-1]\n# comparar la misma función objetivo',
       notes: `La mejora compara fitness con la mejor ruta inicial, no con una ruta arbitraria. Distancia, minutos y costo son magnitudes diferentes; una mejora porcentual de fitness no equivale a reducción de distancia. El algoritmo entrega la mejor ruta encontrada bajo sus datos, sin prueba de óptimo global. Son ${n} paradas, ${n - 1} tramos y presupuesto ${budget} ${currency}. ${context}` },
-    { id: 'codigo', label: 'Código completo', title: 'Todo el algoritmo.\nUna sola lectura.',
-      lead: 'El código completo conecta inicialización, fitness, torneo, COX, mutación y reemplazo.', insight: 'Archivo Python ejecutable con la biblioteca estándar. Puedes copiarlo o descargarlo junto con los datos del caso seleccionado.',
-      notes: 'Esta diapositiva muestra el archivo completo sin puntos suspensivos ni funciones ocultas: incluye importaciones, todas las funciones del algoritmo y el punto de entrada. Es una versión legible equivalente al port, compartida por los tres casos. Se genera desde los mismos módulos que producen las trazas. Ejecutar python algorithm.py experiment.json inicia una nueva corrida con las matrices y la población inicial guardadas en el JSON del caso; no exige SciPy ni instalación. La conversión original de los .mat sí usa SciPy, pero ya se distribuyen los JSON. El botón de descarga de datos respeta el caso activo, incluido Estambul ORS.' },
+    { id: 'codigo', label: 'Código y ejecución', title: 'Cada función.\nUna ruta que cambia.',
+      lead: 'Código completo a la izquierda; ejecución real, posiciones y mapa a la derecha.', insight: 'Paso a paso ejecuta una operación. Ejecutar todo continúa hasta cien generaciones con la misma población.',
+      notes: 'El primer paso genera cien rutas válidas con inicio fijo; el segundo evalúa y ordena. Después se alternan torneo y COX para cincuenta parejas, se mutan los cien hijos, se evalúan y se conservan los cien mejores entre padres e hijos. El resaltado indica la función Python equivalente a la operación calculada por el motor JavaScript local; el navegador no interpreta Python. Las posiciones numeradas muestran el orden de visita; los museos conservan sus coordenadas. Ejecutar todo continúa desde el estado actual, Pausar conserva los sorteos ya realizados y Reiniciar prepara una corrida nueva sin semilla. La curva calcula mejor fitness y media desde la generación cero; su meseta es observada, no impuesta. Este laboratorio genera una población nueva; el archivo Python descargado carga la población guardada del JSON. No se promete reproducir la traza histórica ni los mismos números aleatorios.' },
     { id: 'fuentes', label: 'Fuentes y límites', title: 'Paper, código\ny adaptación.',
       lead: 'Cada caso tiene sus datos, su moneda y sus supuestos. La comparación necesita esa distinción.', insight: p.dataNote,
       notes: `Se conserva el paper de Şehab y Turan, el port de Arbues y sus licencias. Los datos originales .mat y sus hashes están disponibles en Estambul. Lima usa veinte objetos OSM y 380 trayectos de ORS; el costo sigue siendo simulado. Los resultados ORS se distribuyen bajo CC BY-SA 4.0 y su atribución está visible. El GeoJSON permite revisar todas las coordenadas de los trayectos; provenance.json registra fechas, perfil, hash y separaciones entre los puntos de museo y los accesos viales. Leaflet, las fuentes y KaTeX se sirven localmente. El detalle de calles se carga desde OpenStreetMap al navegar; las rutas ORS ya están guardadas. ${context}` },
-    fitnessProofLesson()
+    fitnessProofLesson(),
+    coxProofLesson(p)
   ];
 }

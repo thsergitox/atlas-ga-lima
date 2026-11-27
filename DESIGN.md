@@ -209,7 +209,7 @@ Los paneles de demostración se apoyan en el borde inferior del mapa; su altura 
 
 A partir de `1550px` crecen los márgenes, el texto y los paneles. Entre `901px` y `1100px` se compactan controles y se ocultan etiquetas secundarias. Con altura máxima de `760px` en escritorio se reducen cabecera, pie y densidad interna. Hasta `900px`, explicación y mapa se apilan, el documento fluye y el pie queda adherido al borde inferior. Hasta `520px` desaparece la línea de pasos, siguen visibles el índice y las flechas, y los controles de operación pueden envolver a otra fila.
 
-El código completo ocupa toda la región visual, sin mapa ni panel flotante. Conserva cabecera y comando a ambos extremos y desplaza el listado en ambos ejes. En el diseño apilado la región mide `820px` de alto; hasta `520px`, `900px`, con cabecera de acciones apilada y saltos de sección en varias filas.
+La diapositiva de código divide el escritorio en dos mitades: Python íntegro sobre azul profundo a la izquierda; controles, posiciones, curva y mapa a la derecha. El resaltado sigue la operación calculada. En pantallas estrechas ambas mitades se apilan y conservan desplazamiento propio del código. El mapa queda debajo de la ruta numerada y mantiene sus atribuciones.
 
 ## Elevation & Depth
 

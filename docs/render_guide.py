@@ -19,8 +19,9 @@ def assemble_guide():
         table.append(f'| Persona {index} | {slides} | {words} palabras | {words / 130:.1f} min |')
     opening = (ROOT / 'docs/guide-opening.md').read_text().replace('{{PRESENTER_LOAD}}', '\n'.join(table))
     proof = (ROOT / 'docs/guide-fitness-proof.md').read_text()
+    cox = (ROOT / 'docs/guide-cox-survival.md').read_text()
     questions = (ROOT / 'docs/guide-questions.md').read_text()
-    return '\n\n'.join([opening, *parts, proof, questions])
+    return '\n\n'.join([opening, *parts, proof, cox, questions])
 
 
 def protect_math(source):

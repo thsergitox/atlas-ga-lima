@@ -1,27 +1,81 @@
-import { escape, announce } from './components.js';
+import { createExecution } from '../algorithm/execution.js';
+import { createExecutionSource } from './execution-source.js';
+import { executionPanel, renderExecution } from './execution-view.js';
+import { announce } from './components.js';
 
 export function completeCode(ctx) {
-  const { stage, algorithm, profile } = ctx;
-  const lines = algorithm.split('\n');
-  stage.innerHTML = `<div class="complete-code"><div class="complete-code-heading"><span>${lines.length} líneas · Python completo</span><div><a href="data/algorithm.py" download="algorithm.py">Descargar .py</a><a href="${profile.path}experiment.json" download="experiment.json">Datos de ${profile.shortCity}</a><button id="copy-algorithm" class="secondary small">Copiar código</button></div></div><nav class="code-sections" aria-label="Secciones del código"><button data-code-section="evaluate">Fitness</button><button data-code-section="initial_population">Población</button><button data-code-section="crossover">COX</button><button data-code-section="mutate">Mutación</button><button data-code-section="tournament">Torneo</button><button data-code-section="execute">Ciclo completo</button></nav><pre id="complete-python" tabindex="0" aria-label="Código Python completo"><code>${lines.map((line, i) => `<span class="code-line" id="python-line-${i}"><span class="line-number" aria-hidden="true">${i + 1}</span><span class="${line.trim().startsWith('#') || line.trim().startsWith('"""') ? 'code-comment' : ''}">${escape(line)}</span></span>`).join('')}</code></pre><div class="code-command"><span>Ejecutar con los datos seleccionados</span><code>python algorithm.py experiment.json</code></div></div>`;
-  stage.querySelector('#copy-algorithm').onclick = async event => {
-    try {
-      await navigator.clipboard.writeText(algorithm);
-      event.target.textContent = 'Código copiado';
-      announce('El código Python completo se copió al portapapeles.');
-    } catch {
-      event.target.textContent = 'Usa Descargar .py';
-      announce('No se pudo acceder al portapapeles. Usa Descargar .py.');
+  const { stage, profile, map } = ctx;
+  const codeHost = document.createElement('div');
+  codeHost.className = 'execution-code-host';
+  document.querySelector('.lesson').append(codeHost);
+  const source = createExecutionSource(codeHost, ctx.algorithm, profile);
+  stage.innerHTML = executionPanel();
+  let execution, initial, running = false, timer = 0, disposed = false;
+  const stepButton = stage.querySelector('#execution-step');
+  const allButton = stage.querySelector('#execution-all');
+  function stop() {
+    clearTimeout(timer); running = false;
+    allButton.textContent = 'Ejecutar todo';
+    stepButton.disabled = !!execution?.snapshot?.done;
+  }
+  function show(state, animate = false) {
+    renderExecution(ctx, state, initial);
+    source.highlight(state.section, state.phase);
+    const compare = state.phase === 'crossover' ? state.parents[0] : state.phase === 'mutate' ? state.compareRoute : null;
+    map.show(state.route, { compare, animate });
+    if (state.done) {
+      stop(); allButton.disabled = true;
+      announce('Ejecución completa: cien generaciones calculadas. Se muestran la mejor ruta y su curva.');
     }
+  }
+  function fail(error) {
+    stop(); allButton.disabled = true; stepButton.disabled = true;
+    stage.querySelector('#execution-detail').textContent = `No se pudo continuar: ${error.message}. Usa Reiniciar para volver a intentarlo.`;
+    announce('La ejecución se detuvo por un error. Puedes reiniciarla.');
+  }
+  function advance() {
+    const state = execution.next();
+    if (state.phase === 'evaluate-initial') initial = { generation: 0, fitness: state.bestFitness, mean: state.meanFitness };
+    return state;
+  }
+  function tick() {
+    if (disposed || !running) return;
+    try {
+      let state;
+      const deadline = performance.now() + 8;
+      for (let i = 0; i < 300; i++) {
+        state = advance();
+        if (state.done || performance.now() >= deadline) break;
+      }
+      show(state);
+      if (running) timer = setTimeout(tick, 16);
+    } catch (error) { fail(error); }
+  }
+  function reset() {
+    stop(); initial = null;
+    execution = createExecution({ profile, matrices: ctx.experiment.matrices });
+    allButton.disabled = false; stepButton.disabled = false;
+    stage.querySelector('#execution-outcome').hidden = false;
+    stage.querySelector('#execution-outcome').textContent = 'Ejecución nueva en el navegador. Los datos y la traza guardada permanecen disponibles en las demás diapositivas.';
+    for (const id of ['execution-route', 'execution-chart']) stage.querySelector('#' + id).replaceChildren();
+    stage.querySelector('#execution-route-metrics').textContent = '';
+    stage.querySelector('#execution-phase').textContent = 'Preparado para inicializar';
+    stage.querySelector('#execution-progress').textContent = 'Preparado · 0 / 100';
+    stage.querySelector('#execution-loop').textContent = '';
+    stage.querySelector('#execution-detail').textContent = 'Pulsa Paso a paso para generar cien rutas válidas. Después evaluaremos la población, seleccionaremos padres y aplicaremos los operadores.';
+    source.highlight('initial_population');
+    map.show([profile.start], { animate: false });
+  }
+  stepButton.onclick = () => {
+    try { show(advance(), true); announce(stage.querySelector('#execution-detail').textContent); }
+    catch (error) { fail(error); }
   };
-  stage.querySelectorAll('[data-code-section]').forEach(button => button.onclick = () => {
-    const index = lines.findIndex(line => line.startsWith(`def ${button.dataset.codeSection}(`));
-    const target = stage.querySelector(`#python-line-${index}`);
-    const pre = stage.querySelector('#complete-python');
-    pre.scrollTop += target.getBoundingClientRect().top - pre.getBoundingClientRect().top - 12;
-    stage.querySelector('.code-highlight')?.classList.remove('code-highlight');
-    target.classList.add('code-highlight');
-    announce(`Código: ${button.textContent}`);
-  });
-  stage.querySelector('[data-code-section="execute"]').click();
+  allButton.onclick = () => {
+    if (running) { stop(); announce('Ejecución pausada. Puedes avanzar un paso o continuar.'); return; }
+    running = true; stepButton.disabled = true;
+    allButton.textContent = 'Pausar'; tick();
+  };
+  stage.querySelector('#execution-reset').onclick = reset;
+  reset();
+  return () => { disposed = true; stop(); codeHost.remove(); };
 }

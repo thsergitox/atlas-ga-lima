@@ -8,13 +8,16 @@ Presentación interactiva en español del algoritmo genético de Şehab y Turan 
 - [Paper: doce destinos originales de Estambul](https://atlas-ga-lima.vercel.app/?caso=paper)
 - [Estambul ORS: rutas viales y comparación](https://atlas-ga-lima.vercel.app/?caso=istanbul#resultado)
 - [Código completo al final del algoritmo](https://atlas-ga-lima.vercel.app/?caso=lima#codigo)
+- [PPT de las demostraciones: 14 diapositivas editables](downloads/AtlasGA-demostracion-COX-fitness.pptx)
 - [Guion por diapositiva y preguntas de defensa](https://atlas-ga-lima.vercel.app/guion.html)
 
 ## Presentar
 
-El selector superior cambia el caso sin perder la diapositiva. Actualiza mapa, dataset, fórmulas, cromosomas, presupuesto, moneda y descargas. Quince diapositivas: problema, pipeline, datos, población, fitness, selección, COX, fundamento de COX, mutación, reemplazo, evolución, resultado, código completo, fuentes y demostración del fitness.
+El selector superior cambia el caso sin perder la diapositiva. Actualiza mapa, dataset, fórmulas, cromosomas, presupuesto, moneda y descargas. Dieciséis diapositivas: problema, pipeline, datos, población, fitness, selección, COX, fundamento de COX, mutación, reemplazo, evolución, resultado, código completo, fuentes, demostración del fitness y supervivencia de esquemas.
 
-La última diapositiva (`#mejora-fitness`) demuestra que el mejor fitness no disminuye por el reemplazo elitista y aumenta cuando aparece un hijo superior. Cita Goldberg p. 115 y distingue la mejora esperada condicional de una garantía global. `docs/guide-fitness-proof.md` incorpora al guion publicado una explicación ampliada de todas las variables y de cada paso de la prueba.
+La diapositiva 15 (`#mejora-fitness`) demuestra que el mejor fitness no disminuye por el reemplazo elitista y aumenta cuando aparece un hijo superior. Cita Goldberg p. 115 y distingue la mejora esperada condicional de una garantía global. `docs/guide-fitness-proof.md` incorpora al guion publicado una explicación ampliada de todas las variables y de cada paso de la prueba.
+
+La diapositiva 16 (`#supervivencia-esquemas`) adapta el método de Goldberg–Lingle (1985), pp.156–157, al COX ejecutado: demuestra una cota de supervivencia de esquemas antes de mutación con el sorteo real de cortes. `docs/guide-cox-survival.md` desarrolla la prueba y sus límites.
 
 Flechas: navegar. `F`: pantalla completa. `N`: notas. `Esc`: cerrar notas/índice. En el editor de código, las teclas de navegación desplazan el código.
 
@@ -28,7 +31,7 @@ Editar `docs/guide-opening.md`, `guide-person-1.md` a `guide-person-3.md` y `gui
 
 Cada tramo activo tiene un color único sobre un contorno blanco para separarlo del mapa. Al avanzar, los tramos que permanecen conservan su color; los anteriores retirados se dibujan grises discontinuos. Al señalar una línea aparece su número y el par de destinos. Los colores identifican conexiones, no fitness ni costos.
 
-COX permite elegir cortes y ver sus dos hijos. La nueva diapositiva 8, Fundamento COX (`#fundamento-cox`), adapta la teoría de reordenamiento de Goldberg al inicio fijo y demuestra conservación del centro y de la permutación; distingue la referencia combinatoria uniforme de una garantía de mejora. Incluye la precisión de conteo de la fórmula impresa y los ejemplos de Lima y Estambul. Mutación muestra los intercambios y su matriz de indicadores (20×20 o 12×12); μ=.9 es la demostración de diversificación, mientras la corrida inicia en .1. Evolución reproduce cien generaciones Python guardadas, sin fabricar curvas. El código completo permite copiar/descargar un archivo ejecutable con todas las funciones y el punto de entrada.
+COX permite elegir cortes y ver sus dos hijos. La nueva diapositiva 8, Fundamento COX (`#fundamento-cox`), adapta la teoría de reordenamiento de Goldberg al inicio fijo y demuestra conservación del centro y de la permutación; distingue la referencia combinatoria uniforme de una garantía de mejora. Incluye la precisión de conteo de la fórmula impresa y los ejemplos de Lima y Estambul. Mutación muestra los intercambios y su matriz de indicadores (20×20 o 12×12); μ=.9 es la demostración de diversificación, mientras la corrida inicia en .1. Evolución reproduce cien generaciones Python guardadas, sin fabricar curvas. La diapositiva 13 permite copiar/descargar el Python completo y ejecutar un motor equivalente en JavaScript local: Paso a paso, Ejecutar todo, Pausar y Reiniciar. Código a la izquierda y cromosoma, curva real de mejor/promedio y mapa a la derecha. El laboratorio genera otra población sin semilla; conserva los datos guardados y no fabrica mesetas.
 
 ## Abrir localmente
 

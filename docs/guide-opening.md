@@ -10,7 +10,7 @@ La carga cuenta palabras de texto, excluyendo fórmulas. El cálculo de lectura 
 
 {{PRESENTER_LOAD}}
 
-La diapositiva 15 añade un cierre matemático con guion ampliado al final del bloque de la Persona 3. Su texto se presenta por separado y no está incluido en los tiempos de la tabla anterior.
+Las diapositivas 15 y 16 añaden un cierre matemático con guion ampliado al final del bloque de la Persona 3. Sus textos se presentan por separado y no están incluidos en los tiempos de la tabla anterior.
 
 En cada paso, **En pantalla** indica qué señalar; **Decir** propone el discurso; **Fórmula y ejemplo** desarrolla el razonamiento; **Cuidado** delimita lo que puede afirmarse. Ensayen también las transiciones entre personas. Los tiempos de lectura son orientativos: las demostraciones y las preguntas requieren tiempo adicional.
 
