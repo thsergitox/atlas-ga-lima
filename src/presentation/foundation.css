@@ -1,0 +1,24 @@
+.slide-fundamento-cox .map-host,.slide-fundamento-cox .map-caption,.slide-fundamento-cox .map-credit,.slide-fundamento-cox .route-legend{display:none}
+.slide-fundamento-cox .visual{background:var(--white)}
+.presentation.slide-fundamento-cox .stage{height:100%;max-height:none;margin:0;overflow-y:auto;flex:1;scrollbar-color:var(--blue-light) var(--white)}
+.stage .foundation-panel{padding:30px 28px;border-radius:0;font-size:16px;line-height:1.5}
+.foundation-panel h2{font-size:28px;line-height:1.2}
+.foundation-panel p{margin-top:12px;max-width:70ch}
+.foundation-demo{padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.foundation-demo>p,.foundation-precision{font-size:14px;color:var(--muted)}
+.slide-fundamento-cox .formula-caption{font-size:15px;line-height:1.55;color:var(--muted);margin-top:22px;max-width:59ch}
+.foundation-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foundation-heading .child-switch{margin:0;gap:4px}
+.foundation-heading .child-switch button{min-height:40px;font-size:14px;padding:6px 12px}
+.foundation-demo .gene-row{margin:18px 0}
+.foundation-demo .gene-label{width:76px;flex-shrink:0;font-size:13px}
+.foundation-demo .genes.long .gene{height:30px;font-size:14px}
+.foundation-check{color:var(--green);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.foundation-limit{color:var(--blue);font-weight:600}
+.foundation-precision{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.foundation-precision summary{cursor:pointer;min-height:40px;display:list-item;align-content:center;color:var(--blue)}
+.foundation-precision p{line-height:1.6}
+.slide-fundamento-cox .hero-reference{gap:12px}
+@media(max-width:1100px){.stage .foundation-panel{padding:24px 20px}}
+@media(max-width:900px){.presentation.slide-fundamento-cox .visual{height:auto;min-height:0}.stage .foundation-panel{padding:28px 24px}}
+@media(max-width:520px){.stage .foundation-panel{padding:24px 18px}.foundation-panel h2{font-size:21px}.foundation-demo .gene-label{width:60px;font-size:12px}.foundation-demo .genes.long .gene{height:27px;font-size:12px}}

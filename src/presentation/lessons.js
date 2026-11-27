@@ -1,3 +1,5 @@
+import { foundationLesson } from './foundation-lesson.js';
+
 const upstream = 'https://github.com/Arbues/ga-itinerary-planning-pc3/blob/e84ed98c8ecd65bf269da847ee26147f1f282d70/Turism_Istanbul/';
 
 export function getLessons(p) {
@@ -53,6 +55,7 @@ export function getLessons(p) {
       ...source('COX.py', '12-L56'),
       code: '# Equivalente legible a COX.py\nleft = sorted(p1[:a], key=p2.index)\nright = sorted(p1[b:], key=p2.index)\nh1 = left + p1[a:b] + right\nh2 = copy_order(p2, p1, a, b)',
       notes: 'El oro marca el centro heredado de su propio padre. El extremo izquierdo de p1 conserva sus IDs, pero se ordena según su aparición en p2; el derecho se trata por separado. El hijo2 invierte los padres. No se mezclan los extremos ni se intercambian centros: eso sería otro operador. Los cortes son índices de slicing Python y el centro es [a:b]. Como ambos padres tienen el mismo inicio, este se conserva. Un hijo puede mejorar, empeorar o quedar igual. La notación ord es explicativa y no una ecuación numerada del paper.' },
+    foundationLesson(p),
     { id: 'mutacion', label: 'Mutación', title: 'Un intercambio.\nOtro recorrido.',
       lead: 'Una fila activa intercambia dos genes vecinos. Los lugares no se mueven; cambian las conexiones.',
       insight: `La matriz es ${n} × ${n}. Cada una de las ${n - 2} filas candidatas necesita todos sus indicadores verdaderos.`,

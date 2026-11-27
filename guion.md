@@ -11,8 +11,8 @@ La carga cuenta palabras de texto, excluyendo fórmulas. El cálculo de lectura 
 | Persona | Diapositivas | Texto del bloque | Lectura orientativa |
 |---|---|---|---|
 | Persona 1 | 1–4 | 897 palabras | 6.9 min |
-| Persona 2 | 5–7 | 901 palabras | 6.9 min |
-| Persona 3 | 8–13 | 908 palabras | 7.0 min |
+| Persona 2 | 5–8 | 1254 palabras | 9.6 min |
+| Persona 3 | 9–14 | 908 palabras | 7.0 min |
 
 En cada paso, **En pantalla** indica qué señalar; **Decir** propone el discurso; **Fórmula y ejemplo** desarrolla el razonamiento; **Cuidado** delimita lo que puede afirmarse. Ensayen también las transiciones entre personas. Los tiempos de lectura son orientativos: las demostraciones y las preguntas requieren tiempo adicional.
 
@@ -138,7 +138,7 @@ Lima utiliza \(C_{ij}=\max(8,4+2.5D_{ij})\) soles fuera de la diagonal, como hip
 
 ## Persona 2 · Fitness, selección y cruzamiento
 
-**Responsabilidad:** explicar cómo se comparan y combinan los candidatos. Diapositivas 5–7. Este bloque tiene menos slides porque concentra la normalización, la función objetivo y el ejemplo de COX.
+**Responsabilidad:** explicar cómo se comparan y combinan los candidatos. Diapositivas 5–8. Este bloque tiene menos slides porque concentra la normalización, la función objetivo y el ejemplo de COX.
 
 ### Diapositiva 5 · Fitness
 
@@ -231,14 +231,35 @@ Para \(a=3,b=5\), padres [1,7,2,4,3,6,5] y [1,5,3,2,6,4,7]:
 
 **Cuidado.** No se mezclan los dos extremos en un único conjunto ni se trata de cruzamiento binario de un punto. Los hijos pueden mejorar, empeorar o empatar: COX genera candidatos y el fitness los evalúa.
 
+### Diapositiva 8 · Fundamento de COX
+
+**En pantalla.** Fórmula de agrupación, tres museos centrales resaltados y los dos hijos. Las referencias distinguen la teoría de Goldberg del operador del artículo.
+
+**Decir.** “Goldberg estudia las posiciones de genes de interés en una permutación. En nuestro caso, son museos y su posición indica el orden de visita. COX conserva un bloque central completo y combina el orden de los extremos con el otro padre. Así conserva una estructura de la ruta y genera un candidato que podemos evaluar.”
+
+Con el inicio fijo, quedan \(\ell=n-1\) posiciones libres. Para \(o\ge2\) museos concretos que no incluyen el inicio, sea \(D\) la última posición ocupada menos la primera. Bajo una permutación uniforme de la cola:
+
+\[
+P(D=\delta)=\frac{(\ell-\delta)\binom{\delta-1}{o-2}}{\binom{\ell}{o}},
+\qquad o-1\le\delta\le\ell-1.
+\]
+
+Hay \(\ell-\delta\) ubicaciones para los extremos y \(\binom{\delta-1}{o-2}\) formas de ubicar los demás museos entre ellos. El denominador cuenta todos los conjuntos de posiciones posibles. Para tres museos juntos, \(o=3\) y \(\delta=2\): en Lima \(17/969\approx1.75\,\%\); en Estambul \(9/165\approx5.45\,\%\). Es la probabilidad de agrupación en cualquier orden, no de mejora ni de conservación por COX.
+
+**Por qué conserva la validez.** Izquierda, centro y derecha contienen conjuntos disjuntos que reúnen todos los destinos. COX solo reordena los extremos y copia el centro: cada ID sigue apareciendo una vez. Como ambos padres empiezan en el mismo destino, ese gen conserva el primer lugar. Los tres museos del centro mantienen sus posiciones, su orden y sus dos tramos internos; las conexiones entre bloques pueden cambiar.
+
+**Precisión de la fuente.** Goldberg p. 175, PDF 193, resume a Frantz. La expresión impresa usa un ancho inclusivo y muestra C(ℓ,δ) en el denominador, que no normaliza en general. Mostramos una derivación de conteo explícita con D = última − primera y denominador C(ℓ,o), no una transcripción literal. El desplegable de la diapositiva explica la adaptación. Las pp. 177–179 exigen analizar los esquemas y la supervivencia según cada operador; no prueban mejora de COX. El artículo describe COX en pp. 18–20.
+
+**Cuidado.** La población seleccionada no es una permutación uniforme. La fórmula es una referencia combinatoria para comprender agrupaciones; preservar un bloque tampoco garantiza que sea beneficioso. El fitness evalúa el hijo y el reemplazo decide si sobrevive.
+
 **Transición.** “Ya podemos elegir padres y obtener dos hijos válidos. Falta observar cómo mutan, quiénes sobreviven y qué permiten concluir los resultados.”
 
 
 ## Persona 3 · Mutación, evolución y resultados
 
-**Responsabilidad:** completar el ciclo, demostrar cambios de ruta y cerrar con evidencia y límites. Diapositivas 8–13. Hay más slides porque varias son breves; el tiempo se concentra en mutación y comparación.
+**Responsabilidad:** completar el ciclo, demostrar cambios de ruta y cerrar con evidencia y límites. Diapositivas 9–14. Hay más slides porque varias son breves; el tiempo se concentra en mutación y comparación.
 
-### Diapositiva 8 · Mutación
+### Diapositiva 9 · Mutación
 
 **En pantalla.** Ver matriz, selector de \(\mu\), probabilidad de activar una fila y Siguiente intercambio. Relacionar los genes intercambiados con los tramos de colores; las conexiones anteriores quedan grises discontinuas.
 
@@ -262,7 +283,7 @@ Hay diez filas candidatas en Estambul y dieciocho en Lima. Los swaps se aplican 
 
 **Cuidado.** μ = 0.9 no significa 90 % de swaps por gen. Con μ = 0.1 la mutación casi nunca actúa para estos tamaños: es una particularidad del código revisado. Un sorteo sin filas activas deja la ruta intacta; no se fabrica un cambio para la animación.
 
-### Diapositiva 9 · Reemplazo
+### Diapositiva 10 · Reemplazo
 
 **En pantalla.** Cien padres más cien hijos, doscientos candidatos y cien supervivientes.
 
@@ -274,7 +295,7 @@ P_{t+1}=\operatorname{Top}_{100}(P_t\uplus O_t),\qquad f^*_{t+1}\ge f^*_t.
 
 El símbolo de unión con multiplicidad recuerda que el código concatena listas y permite duplicados. **Cuidado:** conservar la mejor aptitud no conserva necesariamente diversidad ni demuestra un óptimo global.
 
-### Diapositiva 10 · Evolución
+### Diapositiva 11 · Evolución
 
 **En pantalla.** Gráfica, reproducción y selector de generación. El mapa y las métricas corresponden a la ruta guardada de ese paso.
 
@@ -286,7 +307,7 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 **Cuidado.** La curva no se inventa en JavaScript ni representa entrenamiento de una red neuronal. La no disminución se explica por el reemplazo elitista. Las demostraciones interactivas de operadores pueden producir ejemplos distintos de la corrida guardada.
 
-### Diapositiva 11 · Resultado y comparación
+### Diapositiva 12 · Resultado y comparación
 
 **En pantalla.** Mejor inicial/Mejor encontrada. En Estambul ORS, abrir Paper vs ORS y señalar la nota que evalúa ambas rutas bajo las mismas matrices.
 
@@ -302,7 +323,7 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 **Cuidado.** Son corridas aleatorias con fechas y proveedores diferentes. No prueban que ORS sea mejor, que cambiar la fuente cause la mejora ni que se alcanzó el óptimo. Tampoco se comparan directamente los fitness de Lima y Estambul, porque difieren tamaño, moneda, presupuesto y normalizadores. Para investigar superioridad harían falta repeticiones controladas y análisis de variabilidad.
 
-### Diapositiva 12 · Código completo
+### Diapositiva 13 · Código completo
 
 **En pantalla.** Secciones Fitness/Población/COX/Mutación/Torneo/Ciclo, copia del código, descarga Python y datos del caso.
 
@@ -310,7 +331,7 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 **Cuidado.** No fijamos semilla: una ejecución nueva puede hallar otra ruta. Reproducir una traza guardada y repetir exactamente los resultados de una corrida nueva son afirmaciones diferentes.
 
-### Diapositiva 13 · Fuentes y límites
+### Diapositiva 14 · Fuentes y límites
 
 **En pantalla.** Artículo, repositorio original, port Python, procedencia y descargas CSV/GeoJSON/JSON.
 

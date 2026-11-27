@@ -1,8 +1,8 @@
 ## Persona 3 · Mutación, evolución y resultados
 
-**Responsabilidad:** completar el ciclo, demostrar cambios de ruta y cerrar con evidencia y límites. Diapositivas 8–13. Hay más slides porque varias son breves; el tiempo se concentra en mutación y comparación.
+**Responsabilidad:** completar el ciclo, demostrar cambios de ruta y cerrar con evidencia y límites. Diapositivas 9–14. Hay más slides porque varias son breves; el tiempo se concentra en mutación y comparación.
 
-### Diapositiva 8 · Mutación
+### Diapositiva 9 · Mutación
 
 **En pantalla.** Ver matriz, selector de \(\mu\), probabilidad de activar una fila y Siguiente intercambio. Relacionar los genes intercambiados con los tramos de colores; las conexiones anteriores quedan grises discontinuas.
 
@@ -26,7 +26,7 @@ Hay diez filas candidatas en Estambul y dieciocho en Lima. Los swaps se aplican 
 
 **Cuidado.** μ = 0.9 no significa 90 % de swaps por gen. Con μ = 0.1 la mutación casi nunca actúa para estos tamaños: es una particularidad del código revisado. Un sorteo sin filas activas deja la ruta intacta; no se fabrica un cambio para la animación.
 
-### Diapositiva 9 · Reemplazo
+### Diapositiva 10 · Reemplazo
 
 **En pantalla.** Cien padres más cien hijos, doscientos candidatos y cien supervivientes.
 
@@ -38,7 +38,7 @@ P_{t+1}=\operatorname{Top}_{100}(P_t\uplus O_t),\qquad f^*_{t+1}\ge f^*_t.
 
 El símbolo de unión con multiplicidad recuerda que el código concatena listas y permite duplicados. **Cuidado:** conservar la mejor aptitud no conserva necesariamente diversidad ni demuestra un óptimo global.
 
-### Diapositiva 10 · Evolución
+### Diapositiva 11 · Evolución
 
 **En pantalla.** Gráfica, reproducción y selector de generación. El mapa y las métricas corresponden a la ruta guardada de ese paso.
 
@@ -50,7 +50,7 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 **Cuidado.** La curva no se inventa en JavaScript ni representa entrenamiento de una red neuronal. La no disminución se explica por el reemplazo elitista. Las demostraciones interactivas de operadores pueden producir ejemplos distintos de la corrida guardada.
 
-### Diapositiva 11 · Resultado y comparación
+### Diapositiva 12 · Resultado y comparación
 
 **En pantalla.** Mejor inicial/Mejor encontrada. En Estambul ORS, abrir Paper vs ORS y señalar la nota que evalúa ambas rutas bajo las mismas matrices.
 
@@ -66,7 +66,7 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 **Cuidado.** Son corridas aleatorias con fechas y proveedores diferentes. No prueban que ORS sea mejor, que cambiar la fuente cause la mejora ni que se alcanzó el óptimo. Tampoco se comparan directamente los fitness de Lima y Estambul, porque difieren tamaño, moneda, presupuesto y normalizadores. Para investigar superioridad harían falta repeticiones controladas y análisis de variabilidad.
 
-### Diapositiva 12 · Código completo
+### Diapositiva 13 · Código completo
 
 **En pantalla.** Secciones Fitness/Población/COX/Mutación/Torneo/Ciclo, copia del código, descarga Python y datos del caso.
 
@@ -74,7 +74,7 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 **Cuidado.** No fijamos semilla: una ejecución nueva puede hallar otra ruta. Reproducir una traza guardada y repetir exactamente los resultados de una corrida nueva son afirmaciones diferentes.
 
-### Diapositiva 13 · Fuentes y límites
+### Diapositiva 14 · Fuentes y límites
 
 **En pantalla.** Artículo, repositorio original, port Python, procedencia y descargas CSV/GeoJSON/JSON.
 

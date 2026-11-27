@@ -12,7 +12,7 @@ Presentación interactiva en español del algoritmo genético de Şehab y Turan 
 
 ## Presentar
 
-El selector superior cambia el caso sin perder la diapositiva. Actualiza mapa, dataset, fórmulas, cromosomas, presupuesto, moneda y descargas. Trece diapositivas: problema, pipeline, datos, población, fitness, selección, COX, mutación, reemplazo, evolución, resultado, código completo y fuentes.
+El selector superior cambia el caso sin perder la diapositiva. Actualiza mapa, dataset, fórmulas, cromosomas, presupuesto, moneda y descargas. Catorce diapositivas: problema, pipeline, datos, población, fitness, selección, COX, fundamento de COX, mutación, reemplazo, evolución, resultado, código completo y fuentes.
 
 Flechas: navegar. `F`: pantalla completa. `N`: notas. `Esc`: cerrar notas/índice. En el editor de código, las teclas de navegación desplazan el código.
 
@@ -20,13 +20,13 @@ Cada marcador abre una ficha con reseña, ubicación y fuente. El mapa tiene +/�
 
 **Ampliar mapa** abre una vista casi completa y conserva el zoom, las rutas y las fichas del mismo mapa. **Volver a diapositiva** restaura su posición; Escape permite salir de la vista ampliada. La atribución permanece visible. Por petición del usuario se retiró el botón de pantalla completa propio del mapa; la presentación conserva su control general. La cabecera mide 52 px en escritorio y el mapa tiene prioridad sobre el panel desplazable del paso.
 
-En **Notas** se puede abrir el guion completo, actualizado con el PDF del equipo. Se reparte entre tres personas: slides 1–4 (897 palabras), 5–7 (901) y 8–13 (908); glosario y preguntas son anexos compartidos. Las fórmulas se muestran con KaTeX local. Los ejemplos de pestañas de una rama local se explican como apoyo textual, sin prometer controles ausentes.
+En **Notas** se puede abrir el guion completo, actualizado con el PDF del equipo. Se reparte entre tres personas: slides 1–4, 5–8 y 9–14; el guion calcula la carga actual de palabras; glosario y preguntas son anexos compartidos. Las fórmulas se muestran con KaTeX local. Los ejemplos de pestañas de una rama local se explican como apoyo textual, sin prometer controles ausentes.
 
 Editar `docs/guide-opening.md`, `guide-person-1.md` a `guide-person-3.md` y `guide-questions.md`; después ejecutar `python3 docs/render_guide.py`. Se generan [guion.md](guion.md), descargable, y `guion.html`, con matemáticas protegidas del procesamiento Markdown. Es conversión de documentación, sin compilación de la aplicación.
 
 Cada tramo activo tiene un color único sobre un contorno blanco para separarlo del mapa. Al avanzar, los tramos que permanecen conservan su color; los anteriores retirados se dibujan grises discontinuos. Al señalar una línea aparece su número y el par de destinos. Los colores identifican conexiones, no fitness ni costos.
 
-COX permite elegir cortes y ver sus dos hijos. Mutación muestra los intercambios y su matriz de indicadores (20×20 o 12×12); μ=.9 es la demostración de diversificación, mientras la corrida inicia en .1. Evolución reproduce cien generaciones Python guardadas, sin fabricar curvas. El código completo permite copiar/descargar un archivo ejecutable con todas las funciones y el punto de entrada.
+COX permite elegir cortes y ver sus dos hijos. La nueva diapositiva 8, Fundamento COX (`#fundamento-cox`), adapta la teoría de reordenamiento de Goldberg al inicio fijo y demuestra conservación del centro y de la permutación; distingue la referencia combinatoria uniforme de una garantía de mejora. Incluye la precisión de conteo de la fórmula impresa y los ejemplos de Lima y Estambul. Mutación muestra los intercambios y su matriz de indicadores (20×20 o 12×12); μ=.9 es la demostración de diversificación, mientras la corrida inicia en .1. Evolución reproduce cien generaciones Python guardadas, sin fabricar curvas. El código completo permite copiar/descargar un archivo ejecutable con todas las funciones y el punto de entrada.
 
 ## Abrir localmente
 

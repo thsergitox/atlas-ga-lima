@@ -14,7 +14,7 @@ def assemble_guide():
     parts = [(ROOT / f'docs/guide-person-{i}.md').read_text() for i in range(1, 4)]
     table = ['| Persona | Diapositivas | Texto del bloque | Lectura orientativa |',
              '|---|---|---|---|']
-    for index, (part, slides) in enumerate(zip(parts, ['1–4', '5–7', '8–13']), 1):
+    for index, (part, slides) in enumerate(zip(parts, ['1–4', '5–8', '9–14']), 1):
         words = len(re.findall(r'\b\w+\b', re.sub(MATH, '', part, flags=re.S)))
         table.append(f'| Persona {index} | {slides} | {words} palabras | {words / 130:.1f} min |')
     opening = (ROOT / 'docs/guide-opening.md').read_text().replace('{{PRESENTER_LOAD}}', '\n'.join(table))

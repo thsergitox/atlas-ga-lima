@@ -1,6 +1,6 @@
 ## Persona 2 · Fitness, selección y cruzamiento
 
-**Responsabilidad:** explicar cómo se comparan y combinan los candidatos. Diapositivas 5–7. Este bloque tiene menos slides porque concentra la normalización, la función objetivo y el ejemplo de COX.
+**Responsabilidad:** explicar cómo se comparan y combinan los candidatos. Diapositivas 5–8. Este bloque tiene menos slides porque concentra la normalización, la función objetivo y el ejemplo de COX.
 
 ### Diapositiva 5 · Fitness
 
@@ -92,5 +92,26 @@ Para \(a=3,b=5\), padres [1,7,2,4,3,6,5] y [1,5,3,2,6,4,7]:
 **Recorrer el primer hijo.** El centro propio es [4,3] y se copia intacto. El extremo izquierdo contiene [1,7,2]; buscar esos tres IDs en el segundo padre da el orden [1,2,7]. El extremo derecho conserva sus IDs [6,5], pero allí 5 aparece antes que 6, de modo que queda [5,6]. Concatenar los tres bloques produce el hijo de la tabla. Para el segundo hijo se intercambian los papeles de los padres y se mantienen los mismos cortes. Revisar que ambos tengan siete genes y cada ID aparezca una sola vez.
 
 **Cuidado.** No se mezclan los dos extremos en un único conjunto ni se trata de cruzamiento binario de un punto. Los hijos pueden mejorar, empeorar o empatar: COX genera candidatos y el fitness los evalúa.
+
+### Diapositiva 8 · Fundamento de COX
+
+**En pantalla.** Fórmula de agrupación, tres museos centrales resaltados y los dos hijos. Las referencias distinguen la teoría de Goldberg del operador del artículo.
+
+**Decir.** “Goldberg estudia las posiciones de genes de interés en una permutación. En nuestro caso, son museos y su posición indica el orden de visita. COX conserva un bloque central completo y combina el orden de los extremos con el otro padre. Así conserva una estructura de la ruta y genera un candidato que podemos evaluar.”
+
+Con el inicio fijo, quedan \(\ell=n-1\) posiciones libres. Para \(o\ge2\) museos concretos que no incluyen el inicio, sea \(D\) la última posición ocupada menos la primera. Bajo una permutación uniforme de la cola:
+
+\[
+P(D=\delta)=\frac{(\ell-\delta)\binom{\delta-1}{o-2}}{\binom{\ell}{o}},
+\qquad o-1\le\delta\le\ell-1.
+\]
+
+Hay \(\ell-\delta\) ubicaciones para los extremos y \(\binom{\delta-1}{o-2}\) formas de ubicar los demás museos entre ellos. El denominador cuenta todos los conjuntos de posiciones posibles. Para tres museos juntos, \(o=3\) y \(\delta=2\): en Lima \(17/969\approx1.75\,\%\); en Estambul \(9/165\approx5.45\,\%\). Es la probabilidad de agrupación en cualquier orden, no de mejora ni de conservación por COX.
+
+**Por qué conserva la validez.** Izquierda, centro y derecha contienen conjuntos disjuntos que reúnen todos los destinos. COX solo reordena los extremos y copia el centro: cada ID sigue apareciendo una vez. Como ambos padres empiezan en el mismo destino, ese gen conserva el primer lugar. Los tres museos del centro mantienen sus posiciones, su orden y sus dos tramos internos; las conexiones entre bloques pueden cambiar.
+
+**Precisión de la fuente.** Goldberg p. 175, PDF 193, resume a Frantz. La expresión impresa usa un ancho inclusivo y muestra C(ℓ,δ) en el denominador, que no normaliza en general. Mostramos una derivación de conteo explícita con D = última − primera y denominador C(ℓ,o), no una transcripción literal. El desplegable de la diapositiva explica la adaptación. Las pp. 177–179 exigen analizar los esquemas y la supervivencia según cada operador; no prueban mejora de COX. El artículo describe COX en pp. 18–20.
+
+**Cuidado.** La población seleccionada no es una permutación uniforme. La fórmula es una referencia combinatoria para comprender agrupaciones; preservar un bloque tampoco garantiza que sea beneficioso. El fitness evalúa el hijo y el reemplazo decide si sobrevive.
 
 **Transición.** “Ya podemos elegir padres y obtener dos hijos válidos. Falta observar cómo mutan, quiénes sobreviven y qué permiten concluir los resultados.”
