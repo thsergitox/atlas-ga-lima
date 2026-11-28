@@ -1,6 +1,6 @@
 const formulas = {
   pmx: String.raw`\begin{aligned}P(S)&=P(S\mid W)P(W)\\&\quad+P(S\mid O)P(O)\\&\quad+P(S\mid C)P(C).\end{aligned}`,
-  center: String.raw`W=\{a<u,\ b\ge v\}\subseteq S=\{h\in H\}.`,
+  center: String.raw`\begin{gathered}W=\{a<u,\ b\ge v\},\quad S=\{h\in H\}\\W\subseteq S.\end{gathered}`,
   partition: String.raw`\begin{aligned}P(S)&=P(W)+P(S\cap W^c)\\&\ge P(W).\end{aligned}`,
   cuts: String.raw`\begin{aligned}P(a,b)&=P(a)P(b\mid a)\\&=\frac{1}{(n-3)(n-1-a)}.\end{aligned}`,
   bound: String.raw`\begin{aligned}P(S)&\ge P(W)\\&=\frac{n-v}{n-3}\sum_{a=2}^{\min(u-1,n-2)}\frac{1}{n-1-a}.\end{aligned}`
@@ -12,7 +12,8 @@ export function coxProof({ stage }) {
       <section aria-labelledby="cox-pmx-title">
         <h2 id="cox-pmx-title">Cómo analizaron Goldberg y Lingle el PMX</h2>
         <p>En 1985, Goldberg y Lingle propusieron PMX para permutaciones. Dos cortes delimitan un tramo en cada padre. Los elementos que ocupan la misma posición en esos tramos se emparejan. El operador usa esos emparejamientos para efectuar intercambios y conservar una permutación válida.</p>
-        <p>Definieron un <em>o-schema</em> como un patrón que fija elementos en posiciones concretas. Para calcular su supervivencia, distinguieron tres casos según el tramo de cruce. En <var>W</var> el esquema queda dentro, en <var>O</var> queda fuera y en <var>C</var> un corte lo atraviesa. Si <var>S</var> es la supervivencia bajo PMX, aplicaron probabilidad total.</p>
+        <p>Definieron un <em>o-schema</em> como un patrón que fija elementos en posiciones concretas. Aquí llamamos <var>H</var> al conjunto de rutas que cumplen ese patrón. Una ruta pertenece a <var>H</var> si tiene cada destino exigido en su posición. Las demás posiciones se pueden completar con los destinos restantes.</p>
+        <p>Para estudiar la supervivencia del esquema, los autores distinguieron tres casos según el tramo de cruce. En <var>W</var> (<em>within</em>) queda dentro, en <var>O</var> (<em>outside</em>) queda fuera y en <var>C</var> (<em>cut</em>) un corte lo atraviesa. <var>S</var> significa que el esquema sobrevive. El término <var>P</var>(<var>S</var> | <var>W</var>) se lee «probabilidad de que sobreviva dado que queda dentro». Los tres casos se suman mediante la ley de probabilidad total.</p>
         <div class="cox-proof-formula" data-math="pmx"></div>
         <p>El caso interior conserva las posiciones del tramo heredado. Fuera del tramo, la supervivencia depende de los intercambios. Para cadenas largas, los autores estimaron los aportes de esos dos casos y trataron la supervivencia del caso cortado como muy pequeña. <a href="https://gpbib.cs.ucl.ac.uk/icga/icga1985-ocr.pdf#page=163" target="_blank" rel="noreferrer">Goldberg y Lingle (1985), pp. 156–157 ↗</a></p>
       </section>
@@ -20,9 +21,9 @@ export function coxProof({ stage }) {
         <h2 id="cox-adaptation-title">Demostración para COX en AtlasGA</h2>
         <p class="cox-proof-claim"><strong>Proposición.</strong> Para dos rutas válidas dadas, el hijo que copia el centro de un padre que cumple <var>H</var> conserva ese esquema siempre que el centro cubra todas sus posiciones fijadas.</p>
         <p><strong>Identificar el caso interior.</strong> Como en el caso <var>W</var> de PMX, buscamos cuándo todas las posiciones fijadas quedan dentro del tramo. Sea <var>p</var> el padre que cumple <var>H</var> y <var>q</var> su pareja. Ambas rutas tienen los mismos <var>n</var> destinos, con <var>n</var> ≥ 4, y un inicio común. Sean <var>u</var> y <var>v</var> la primera y la última posición fijada por <var>H</var>, omitiendo el inicio común.</p>
-        <p>COX copia <code>p[a:b]</code> y reordena cada extremo por separado según <var>q</var>. El extremo izquierdo sigue teniendo <var>a</var> destinos. Por eso el centro permanece en las posiciones <var>a</var> + 1 a <var>b</var>. Si contiene de <var>u</var> a <var>v</var>, el hijo <var>h</var> satisface todas las posiciones exigidas.</p>
+        <p>Llamamos <var>a</var> y <var>b</var> a los dos cortes. COX copia el tramo <code>p[a:b]</code> para formar el hijo <var>h</var> y reordena cada extremo según <var>q</var>. El extremo izquierdo sigue teniendo <var>a</var> destinos. Por eso el centro permanece en las posiciones <var>a</var> + 1 a <var>b</var>. Llamamos <var>W</var> a los cortes que cubren de <var>u</var> a <var>v</var> y <var>S</var> a los que producen un hijo que cumple el esquema. Escribimos <var>h</var> ∈ <var>H</var> para decir que el hijo cumple todas las posiciones exigidas. La copia conserva las posiciones del centro, así que todo corte de <var>W</var> está en <var>S</var>.</p>
         <div class="cox-proof-formula" data-math="center"></div>
-        <p><strong>Acotar la supervivencia.</strong> Agrupamos los demás cortes en <var>W</var><sup>c</sup>. Los casos que conservan el esquema fuera de <var>W</var> aportan una probabilidad adicional.</p>
+        <p><strong>Acotar la supervivencia.</strong> Agrupamos los demás cortes en <var>W</var><sup>c</sup>. Los cortes que conservan el esquema fuera de <var>W</var> están en <var>S</var> ∩ <var>W</var><sup>c</sup> y aportan una probabilidad adicional.</p>
         <div class="cox-proof-formula" data-math="partition"></div>
         <p><strong>Calcular la probabilidad del caso interior.</strong> AtlasGA sortea <var>a</var> uniformemente entre 2 y <var>n</var> − 2. Luego sortea <var>b</var> uniformemente entre <var>a</var> + 1 y <var>n</var> − 1. La probabilidad de cada par admisible depende de <var>a</var>.</p>
         <div class="cox-proof-formula" data-math="cuts"></div>
