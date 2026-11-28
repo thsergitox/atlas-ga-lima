@@ -86,6 +86,6 @@ export function getLessons(p) {
       lead: 'Cada caso tiene sus datos, su moneda y sus supuestos. La comparación necesita esa distinción.', insight: p.dataNote,
       notes: `Se conserva el paper de Şehab y Turan, el port de Arbues y sus licencias. Los datos originales .mat y sus hashes están disponibles en Estambul. Lima usa veinte objetos OSM y 380 trayectos de ORS; el costo sigue siendo simulado. Los resultados ORS se distribuyen bajo CC BY-SA 4.0 y su atribución está visible. El GeoJSON permite revisar todas las coordenadas de los trayectos; provenance.json registra fechas, perfil, hash y separaciones entre los puntos de museo y los accesos viales. Leaflet, las fuentes y KaTeX se sirven localmente. El detalle de calles se carga desde OpenStreetMap al navegar; las rutas ORS ya están guardadas. ${context}` },
     fitnessProofLesson(),
-    coxProofLesson(p)
+    coxProofLesson()
   ];
 }

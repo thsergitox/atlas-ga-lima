@@ -1,24 +1,43 @@
-import { copyOrder } from '../algorithm/operators.js';
-import { genes } from './components.js';
-import { coxSchemaBounds } from './cox-proof-lesson.js';
+const formulas = {
+  pmx: String.raw`\begin{aligned}P(S)&=P(S\mid W)P(W)\\&\quad+P(S\mid O)P(O)\\&\quad+P(S\mid C)P(C).\end{aligned}`,
+  center: String.raw`W=\{a<u,\ b\ge v\}\subseteq S=\{h\in H\}.`,
+  partition: String.raw`\begin{aligned}P(S)&=P(W)+P(S\cap W^c)\\&\ge P(W).\end{aligned}`,
+  cuts: String.raw`\begin{aligned}P(a,b)&=P(a)P(b\mid a)\\&=\frac{1}{(n-3)(n-1-a)}.\end{aligned}`,
+  bound: String.raw`\begin{aligned}P(S)&\ge P(W)\\&=\frac{n-v}{n-3}\sum_{a=2}^{\min(u-1,n-2)}\frac{1}{n-1-a}.\end{aligned}`
+};
 
-function schemaRow(parent, u, v) {
-  return `<div class="cox-schema-row" role="img" aria-label="Esquema posicional: ${parent.map((id, i) => i + 1 >= u && i + 1 <= v ? `destino ${id} en posición ${i + 1}` : 'libre').join(', ')}">${parent.map((id, i) => `<span class="cox-schema-slot ${i + 1 >= u && i + 1 <= v ? 'specified' : ''}"><small>${i + 1}</small><strong>${i + 1 >= u && i + 1 <= v ? id : '*'}</strong></span>`).join('')}</div>`;
-}
+export function coxProof({ stage }) {
+  stage.innerHTML = `
+    <article class="cox-proof-paper" aria-label="Demostración de supervivencia de esquemas con COX">
+      <section aria-labelledby="cox-pmx-title">
+        <h2 id="cox-pmx-title">Cómo analizaron Goldberg y Lingle el PMX</h2>
+        <p>En 1985, Goldberg y Lingle propusieron PMX para permutaciones. Dos cortes delimitan un tramo en cada padre. Los elementos que ocupan la misma posición en esos tramos se emparejan. El operador usa esos emparejamientos para efectuar intercambios y conservar una permutación válida.</p>
+        <p>Definieron un <em>o-schema</em> como un patrón que fija elementos en posiciones concretas. Para calcular su supervivencia, distinguieron tres casos según el tramo de cruce. En <var>W</var> el esquema queda dentro, en <var>O</var> queda fuera y en <var>C</var> un corte lo atraviesa. Si <var>S</var> es la supervivencia bajo PMX, aplicaron probabilidad total.</p>
+        <div class="cox-proof-formula" data-math="pmx"></div>
+        <p>El caso interior conserva las posiciones del tramo heredado. Fuera del tramo, la supervivencia depende de los intercambios. Para cadenas largas, los autores estimaron los aportes de esos dos casos y trataron la supervivencia del caso cortado como muy pequeña. <a href="https://gpbib.cs.ucl.ac.uk/icga/icga1985-ocr.pdf#page=163" target="_blank" rel="noreferrer">Goldberg y Lingle (1985), pp. 156–157 ↗</a></p>
+      </section>
+      <section aria-labelledby="cox-adaptation-title">
+        <h2 id="cox-adaptation-title">Demostración para COX en AtlasGA</h2>
+        <p class="cox-proof-claim"><strong>Proposición.</strong> Para dos rutas válidas dadas, el hijo que copia el centro de un padre que cumple <var>H</var> conserva ese esquema siempre que el centro cubra todas sus posiciones fijadas.</p>
+        <p><strong>Identificar el caso interior.</strong> Como en el caso <var>W</var> de PMX, buscamos cuándo todas las posiciones fijadas quedan dentro del tramo. Sea <var>p</var> el padre que cumple <var>H</var> y <var>q</var> su pareja. Ambas rutas tienen los mismos <var>n</var> destinos, con <var>n</var> ≥ 4, y un inicio común. Sean <var>u</var> y <var>v</var> la primera y la última posición fijada por <var>H</var>, omitiendo el inicio común.</p>
+        <p>COX copia <code>p[a:b]</code> y reordena cada extremo por separado según <var>q</var>. El extremo izquierdo sigue teniendo <var>a</var> destinos. Por eso el centro permanece en las posiciones <var>a</var> + 1 a <var>b</var>. Si contiene de <var>u</var> a <var>v</var>, el hijo <var>h</var> satisface todas las posiciones exigidas.</p>
+        <div class="cox-proof-formula" data-math="center"></div>
+        <p><strong>Acotar la supervivencia.</strong> Agrupamos los demás cortes en <var>W</var><sup>c</sup>. Los casos que conservan el esquema fuera de <var>W</var> aportan una probabilidad adicional.</p>
+        <div class="cox-proof-formula" data-math="partition"></div>
+        <p><strong>Calcular la probabilidad del caso interior.</strong> AtlasGA sortea <var>a</var> uniformemente entre 2 y <var>n</var> − 2. Luego sortea <var>b</var> uniformemente entre <var>a</var> + 1 y <var>n</var> − 1. La probabilidad de cada par admisible depende de <var>a</var>.</p>
+        <div class="cox-proof-formula" data-math="cuts"></div>
+        <p>Para cada <var>a</var> menor que <var>u</var>, sirven los <var>n</var> − <var>v</var> valores de <var>b</var> desde <var>v</var> hasta <var>n</var> − 1. Sumamos el peso de esos pares para obtener <var>P</var>(<var>W</var>).</p>
+        <div class="cox-proof-formula cox-proof-result" data-math="bound"></div>
+        <p>La cota se aplica al hijo estudiado antes de mutar. Una suma vacía da una cota de cero. Si el esquema carece de restricciones adicionales al inicio común, todas las rutas válidas lo cumplen. <a href="https://github.com/thsergitox/atlas-ga-lima/blob/main/python/operators.py#L14-L23" target="_blank" rel="noreferrer">Operador y sorteo de cortes ↗</a></p>
+      </section>
+      <section aria-labelledby="cox-example-title">
+        <h2 id="cox-example-title">Ejemplo en Lima</h2>
+        <p>En una ruta de 20 destinos, fijemos las visitas 7 y 9 del padre y dejemos libre la 8. Los cortes <code>a = 6</code> y <code>b = 9</code> copian las posiciones 7, 8 y 9. Así, las dos visitas exigidas quedan en su lugar, cualquiera sea el destino que ocupe cada una.</p>
+      </section>
+      <p class="cox-proof-guide"><a href="guion.html#guion-ampliado-de-cierre-supervivencia-de-esquemas-con-cox" target="_blank" rel="noreferrer">Guion para exponer la demostración ↗</a></p>
+    </article>`;
 
-export function coxProof({ stage, experiment, profile }) {
-  const [parent, other] = experiment.run.crossover.parents;
-  const { n, u, v, lowerBound } = coxSchemaBounds(profile.n);
-  const a = u - 1;
-  const b = v;
-  const child = copyOrder(parent, other, a, b);
-  const percent = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 2 }).format(100 * lowerBound);
-  const sections = [
-    { title: '1. Definir el esquema y el evento de supervivencia', text: 'H fija destinos en posiciones absolutas; los asteriscos admiten los destinos restantes sin repetir. p pertenece a H. S significa que el hijo h también pertenece a H. Analizamos el hijo que copia el centro de p, antes de mutación.', formula: String.raw`p\in H,\quad S=\{h\in H\},\qquad h=\operatorname{ord}_{q}(L_p)\Vert M_p\Vert\operatorname{ord}_{q}(R_p)` },
-    { title: '2. Demostrar la condición suficiente', text: 'El centro Python p[a:b] ocupa las posiciones a+1,…,b. Si a<u y b≥v, contiene todas las posiciones que H fija. COX conserva ese bloque y las longitudes de sus extremos. Cada destino exigido queda en su posición.', formula: String.raw`W=\{a<u,\ b\ge v\}\ \Longrightarrow\ h\in H,\qquad P(S\mid W)=1` },
-    { title: '3. Aplicar probabilidad total', text: 'W y su complemento cubren todos los cortes y no se superponen. La supervivencia fuera de W puede ser positiva; basta con que nunca sea negativa. Así obtenemos una cota inferior, sin aproximaciones sobre la pareja.', formula: String.raw`\begin{aligned}P(S)&=P(S\mid W)P(W)+P(S\mid W^c)P(W^c)\\&=P(W)+P(S\mid W^c)P(W^c)\ge P(W).\end{aligned}` },
-    { title: '4. Contar con el sorteo REAL de los cortes', text: `a es uniforme entre 2 y n−2. Después b es uniforme entre a+1 y n−1. Para cada a<u, los valores b=v,…,n−1 son favorables: hay n−v. Los pares (a,b) NO tienen todos el mismo peso. Para este esquema, q_H≈${percent} %.`, formula: String.raw`\begin{gathered}P(a,b)=\frac{1}{n-3}\frac{1}{n-1-a}\\q_H=P(W)=\sum_{a=2}^{\min(u-1,n-2)}\frac{n-v}{(n-3)(n-1-a)}\end{gathered}` }
-  ];
-  stage.innerHTML = `<div class="cox-proof-panel"><section aria-labelledby="cox-schema-title"><h2 id="cox-schema-title">Un esquema del padre real</h2><p>H fija las posiciones ${u}, ${u + 1} y ${v}: destinos ${parent.slice(u - 1, v).join(', ')}. Arriba de cada casilla se indica la posición; dentro, el ID del destino.</p>${schemaRow(parent, u, v)}<p class="cox-proof-caption">* = cualquier destino restante compatible con una permutación válida. El inicio fijo es común a todas las rutas; no añade una condición de supervivencia.</p><div class="cox-proof-chromosomes">${genes(parent, { label: 'Padre p', middle: [a, b] })}${genes(other, { label: 'Pareja q' })}${genes(child, { label: 'Hijo h', middle: [a, b] })}</div><p>Cortes de ejemplo: a=${a}, b=${b}. El centro dorado cubre exactamente esas tres posiciones y se conserva.</p><div class="cox-proof-bound"><strong>≥ ${percent} %</strong><span>Cota de supervivencia por cruce, con p∈H y pareja válida.<br>Antes de mutación; no es probabilidad de mejora.</span></div></section><section aria-labelledby="cox-proof-title"><h2 id="cox-proof-title">De la copia del centro a la cota</h2>${sections.map((section, i) => `<details class="cox-proof-step" ${i === 1 ? 'open' : ''}><summary>${section.title}</summary><p>${section.text}</p><div id="cox-proof-${i}" class="cox-proof-formula" tabindex="0" role="region" aria-label="Fórmula: ${section.title}"></div></details>`).join('')}<p class="cox-proof-limit">Adaptación propia del método de Goldberg–Lingle (1985), que analiza PMX. Esta cota de COX no demuestra mejora del fitness, supervivencia tras mutación o Top₁₀₀, ni óptimo global. Si la suma está vacía, q_H=0: la cota no descarta supervivencia por otros cortes.</p><div class="download-links"><a href="downloads/AtlasGA-demostracion-COX-fitness.pptx" download>PPT de la demostración · 14 diapositivas</a><a href="guion.html#guion-ampliado-de-cierre-supervivencia-de-esquemas-con-cox" target="_blank" rel="noreferrer">Guion ampliado de la prueba ↗</a></div></section></div>`;
-  sections.forEach((section, i) => window.katex.render(section.formula, stage.querySelector(`#cox-proof-${i}`), { displayMode: true, throwOnError: true }));
+  for (const element of stage.querySelectorAll('[data-math]')) {
+    window.katex.render(formulas[element.dataset.math], element, { displayMode: true, throwOnError: true });
+  }
 }
