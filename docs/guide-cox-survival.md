@@ -2,7 +2,7 @@
 
 ### Diapositiva 16 · Un centro intacto y un esquema que sobrevive
 
-**En pantalla.** Mostrar el esquema posicional del padre real, las dos rutas parentales y el hijo cuyo centro procede del primer padre. El ejemplo usa un centro de tres destinos. El porcentaje es una cota matemática calculada con la distribución de cortes del programa; no es una frecuencia de éxito medida. Los desplegables desarrollan la definición, la condición suficiente, la probabilidad total y la cuenta de los cortes. Este guion amplía el cierre de la Persona 3 y puede ensayarse después de la demostración del fitness.
+**En pantalla.** Empieza por el título y la referencia a Goldberg y Lingle. Pasa a las casillas doradas y a las rutas de la derecha. Vuelve a las fórmulas de la izquierda y termina señalando el recuadro del porcentaje.
 
 ### 1. Qué pregunta responde esta prueba
 

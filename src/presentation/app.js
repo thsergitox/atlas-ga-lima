@@ -29,10 +29,12 @@ function renderFormula(lesson) {
 
 function renderCopy(lesson) {
   $('#slide-title').innerHTML = lesson.title.replace('\n', '<br>');
-  $('#slide-lead').textContent = lesson.lead;
+  $('#slide-lead').textContent = lesson.lead ?? '';
+  $('#slide-lead').hidden = !lesson.lead;
+  const insight = lesson.insight ? `<p class="insight">${lesson.insight}</p>` : '';
   $('#lesson-detail').innerHTML = index === 0
     ? `<div class="hero-actions"><button class="primary" data-go="1">Comenzar exposición ${svgIcon('arrow')}</button><span>${lessons.length} diapositivas<br> Lima y Estambul</span></div><p class="hero-fact">${context.profile.searchSpace} <span>órdenes posibles con ${context.profile.startName} como inicio</span></p>`
-    : `<p class="insight">${lesson.insight}</p>${renderFormula(lesson)}${lesson.formulaCaption ? `<p class="formula-caption">${lesson.formulaCaption}</p>` : ''}`;
+    : `${insight}${renderFormula(lesson)}${lesson.formulaCaption ? `<p class="formula-caption">${lesson.formulaCaption}</p>` : ''}`;
   $('#lesson-bottom').innerHTML = lesson.code ? codeBlock(lesson) : lesson.references
     ? `<div class="hero-reference"><span>${lesson.referenceLabel || 'Teoría del reordenamiento y operador aplicado'}</span>${lesson.references.map(reference => `<a href="${reference.url}" target="_blank" rel="noreferrer">${reference.title} ↗</a>`).join('')}</div>`
     : `<div class="hero-reference"><span>Basado en Şehab y Turan (2024)</span><a href="https://doi.org/10.7717/peerj-cs.2340" target="_blank" rel="noreferrer">PeerJ Computer Science · e2340 ↗</a></div>`;

@@ -11,8 +11,6 @@ export function coxProofLesson(profile) {
   const percent = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 2 }).format(100 * lowerBound);
   return {
     id: 'supervivencia-esquemas', label: 'Supervivencia de esquemas', title: 'Un centro intacto.\nUn esquema que sobrevive.',
-    lead: 'Si todas las posiciones fijadas por el esquema quedan dentro del centro copiado, COX las conserva. Esta condición permite demostrar una cota de supervivencia.',
-    insight: `H fija tres destinos del padre real en las posiciones ${u}, ${u + 1} y ${v}. Con n = ${n}, su cota es ${percent} %. Se condiciona a ese padre y se mide antes de mutar.`,
     formula: String.raw`\begin{gathered}W=\{a<u,\ b\ge v\}\ \Longrightarrow\ S\\[.6em]P(S)\ge P(W)=q_H\\[.6em]q_H=\frac{n-v}{n-3}\sum_{a=2}^{\min(u-1,n-2)}\frac{1}{n-1-a}\end{gathered}`,
     formulaCaption: 'S: el hijo conserva H. W: el centro cubre todas sus posiciones fijas. u y v: primera y última posición fija, contando desde 1. Es una cota por cruce, NO una probabilidad de mejorar el fitness.',
     referenceLabel: 'Método de Goldberg–Lingle · deducción propia para COX',
