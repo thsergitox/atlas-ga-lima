@@ -9,13 +9,15 @@ export function completeCode(ctx) {
   codeHost.className = 'execution-code-host';
   document.querySelector('.lesson').append(codeHost);
   const source = createExecutionSource(codeHost, ctx.algorithm, profile);
-  stage.innerHTML = executionPanel();
+  stage.innerHTML = executionPanel(profile);
+  const startInput = stage.querySelector('#execution-start');
   let execution, initial, running = false, timer = 0, disposed = false;
   const stepButton = stage.querySelector('#execution-step');
   const allButton = stage.querySelector('#execution-all');
   function stop() {
     clearTimeout(timer); running = false;
     allButton.textContent = 'Ejecutar todo';
+    startInput.disabled = false;
     stepButton.disabled = !!execution?.snapshot?.done;
   }
   function show(state, animate = false) {
@@ -30,6 +32,7 @@ export function completeCode(ctx) {
   }
   function fail(error) {
     stop(); allButton.disabled = true; stepButton.disabled = true;
+    stage.querySelector('#execution-detail').hidden = false;
     stage.querySelector('#execution-detail').textContent = `No se pudo continuar: ${error.message}. Usa Reiniciar para volver a intentarlo.`;
     announce('La ejecución se detuvo por un error. Puedes reiniciarla.');
   }
@@ -53,18 +56,21 @@ export function completeCode(ctx) {
   }
   function reset() {
     stop(); initial = null;
-    execution = createExecution({ profile, matrices: ctx.experiment.matrices });
+    const start = Number(startInput.value);
+    execution = createExecution({ profile: { ...profile, start }, matrices: ctx.experiment.matrices });
     allButton.disabled = false; stepButton.disabled = false;
-    stage.querySelector('#execution-outcome').hidden = false;
-    stage.querySelector('#execution-outcome').textContent = 'Ejecución nueva en el navegador. Los datos y la traza guardada permanecen disponibles en las demás diapositivas.';
-    for (const id of ['execution-route', 'execution-chart']) stage.querySelector('#' + id).replaceChildren();
-    stage.querySelector('#execution-route-metrics').textContent = '';
-    stage.querySelector('#execution-phase').textContent = 'Preparado para inicializar';
-    stage.querySelector('#execution-progress').textContent = 'Preparado · 0 / 100';
-    stage.querySelector('#execution-loop').textContent = '';
-    stage.querySelector('#execution-detail').textContent = 'Pulsa Paso a paso para generar cien rutas válidas. Después evaluaremos la población, seleccionaremos padres y aplicaremos los operadores.';
+    stage.querySelector('.execution-status').hidden = true;
+    for (const id of ['execution-detail', 'execution-outcome']) {
+      const message = stage.querySelector('#' + id);
+      message.hidden = true;
+      message.textContent = '';
+    }
+    for (const id of ['execution-route', 'execution-chart', 'execution-route-metrics']) {
+      stage.querySelector('#' + id).replaceChildren();
+    }
+    stage.querySelector('#execution-progress').textContent = '0 / 100';
     source.highlight('initial_population');
-    map.show([profile.start], { animate: false });
+    map.show([start], { animate: false });
   }
   stepButton.onclick = () => {
     try { show(advance(), true); announce(stage.querySelector('#execution-detail').textContent); }
@@ -72,8 +78,12 @@ export function completeCode(ctx) {
   };
   allButton.onclick = () => {
     if (running) { stop(); announce('Ejecución pausada. Puedes avanzar un paso o continuar.'); return; }
-    running = true; stepButton.disabled = true;
+    running = true; stepButton.disabled = true; startInput.disabled = true;
     allButton.textContent = 'Pausar'; tick();
+  };
+  startInput.onchange = () => {
+    reset();
+    announce(`Destino inicial ${startInput.value}. Ejecución reiniciada.`);
   };
   stage.querySelector('#execution-reset').onclick = reset;
   reset();
