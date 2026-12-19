@@ -155,38 +155,90 @@ Sean $B>0$ el presupuesto, $d_{\max}$ y $t_{\max}$ los máximos de sus matrices.
 La diagonal cero hace que normalizar cada arco por mínimo y máximo equivalga a dividirlo por el máximo. Como se suman varios arcos, $A$ puede exceder uno. Para $C<B$, reducir distancia o tiempo manteniendo lo demás fijo mejora $F$. Para $C>B$, al aumentar $A$ el cociente negativo se acerca a cero. El signo explica por qué conviene examinar también las magnitudes físicas y comprobar el presupuesto por separado.
 
 La ecuación 11 del artículo emplea $(B-C)/(D+T)$ y la ecuación 12 presenta la normalización. Seguimos la forma ejecutada en \texttt{Fitness.m} [5]. Con $B$ fijo, dividir el ahorro por $B$ mantiene la clasificación de las rutas y cambia la escala de la puntuación. El resultado es una función escalar que admite compensaciones entre los tres criterios.
-\section{Cómo evoluciona la población}
-El programa adapta la configuración S6 de Şehab y Turan, con cien individuos y cien generaciones [4--7]. Una generación construye cien hijos antes de decidir qué rutas pasan a la siguiente. Las rutas repetidas cuentan como individuos separados.
+\section{Algoritmo genético de Şehab y Turan}
+\label{sec:ciclo-genetico}
+Esta sección desarrolla el procedimiento de la figura 1 del artículo [4]. Seguimos el escenario S6 de su tabla 6, que combina el torneo modificado con el cruce COX durante cien generaciones. El MATLAB de los autores precisa el orden de ejecución, la proporción de descendientes y el reemplazo [5]. Los ejemplos de Atlas GA [7] ayudan a verificar operaciones concretas.
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily]
-\foreach \x/\txt in {0/{100 padres},3.92/{50 torneos},7.84/{50 cruces COX},11.76/{100 hijos}}{
-\node[fill=pale,minimum height=.85cm,minimum width=3.25cm,rounded corners=2pt] at (\x,0) {\txt};}
-\foreach \x in {0,3.92,7.84}{\draw[->,thick,teal] (\x+1.64,0)--(\x+2.25,0);}
-\node[draw=teal,minimum width=4cm,minimum height=.86cm] at (11.38,-1.33) {Mutar y evaluar};
-\node[draw=teal,minimum width=5.9cm,minimum height=.86cm] at (5.72,-1.33) {Conservar los 100 mejores de 200};
-\draw[->,teal,thick] (11.76,-.45)--(11.76,-.88);
-\draw[->,teal,thick] (9.36,-1.33)--(8.7,-1.33);
-\draw[->,teal,thick] (2.74,-1.33)-|(0,-.45);
+\begin{tikzpicture}[
+    x=5.15cm,y=1.03cm,
+    etapa/.style={draw=teal,fill=pale,rounded corners=2pt,
+                  minimum width=4.4cm,minimum height=.76cm,
+                  align=center,font=\small\sffamily}
+]
+\node[etapa] (datos)       at (0,0) {1. Datos y parámetros};
+\node[etapa] (inicial)     at (1,0) {2. Población inicial};
+\node[etapa] (aptitud)     at (2,0) {3. Evaluación inicial};
+\node[etapa] (seleccion)   at (2,-1.25) {4. Selección de padres};
+\node[etapa] (cruce)       at (1,-1.25) {5. Cruzamiento COX};
+\node[etapa] (mutacion)    at (0,-1.25) {6. Mutación};
+\node[etapa] (hijos)       at (0,-2.5) {7. Evaluación de hijos};
+\node[etapa] (reemplazo)   at (1,-2.5) {8. Reemplazo elitista};
+\node[etapa] (parada)      at (2,-2.5) {9. Registro y parada};
+\draw[->,thick,teal] (datos)--(inicial);
+\draw[->,thick,teal] (inicial)--(aptitud);
+\draw[->,thick,teal] (aptitud)--(seleccion);
+\draw[->,thick,teal] (seleccion)--(cruce);
+\draw[->,thick,teal] (cruce)--(mutacion);
+\draw[->,thick,teal] (mutacion)--(hijos);
+\draw[->,thick,teal] (hijos)--(reemplazo);
+\draw[->,thick,teal] (reemplazo)--(parada);
+\draw[->,thick,teal] (parada.east) -- ++(.12,0) |- (seleccion.east);
 \end{tikzpicture}
-\caption*{Figura 2. Ciclo de una generación. Los padres compiten en el reemplazo incluso si nunca fueron elegidos para cruzarse.}
+\caption*{Figura 2. Ciclo del escenario S6. En cada generación se repite la pareja de pasos 4 y 5 hasta completar los hijos. Al registrar el nuevo estado, el ciclo vuelve al paso 4 si quedan generaciones. Elaboración a partir de la figura 1 del artículo y de su código MATLAB [4, 5].}
 \end{figure}
 
-\head{Inicialización y torneo modificado}
-La inicialización mantiene el origen y baraja los demás destinos. Las corridas archivadas conservan sus cien rutas iniciales. Una vez evaluadas, se sortean veinte individuos sin reemplazo en cada torneo. El primero es el de mayor aptitud de la muestra. El segundo es la primera ruta distinta en orden descendente. Si todos los candidatos coinciden, la búsqueda continúa en la población completa. Los torneos posteriores pueden reutilizar a los padres.
+\subsection{Datos del problema y parámetros}
+La entrada fija el conjunto de museos, el origen, el presupuesto y las tres matrices de traslado. El caso original de Estambul usa doce museos, comienza en el museo Pelit, identificado con el número 6, y utiliza un presupuesto de 2\,000 TL [4, pp.~8--10, 21--22]. El escenario S6 fija cien individuos y cien generaciones. El programa de los autores configura una proporción de descendientes de uno y una tasa de mutación inicial $\mu=0{,}1$ [5]. Con ello se producen cien hijos por generación.
 
-Si toda la población coincide, el programa intenta obtener otra ruta mutando una copia del primer padre con $\mu=0{,}9$. El intento puede devolver la misma secuencia. Desde ese momento, la tasa alta se mantiene para las mutaciones posteriores. La existencia de un rescate importa porque dos permutaciones idénticas producen hijos idénticos bajo COX.
+\subsection{Construcción de la población inicial}
+Cada individuo es una secuencia completa que conserva el origen y permuta los demás museos. El artículo genera órdenes aleatorios y registra la población inicial de Estambul [4, pp.~10--11, 21--22]. Por ejemplo, con origen 6, las rutas $(6,12,4,8)$ y $(6,8,12,4)$ son válidas para una instancia de cuatro destinos. Las dos cubren el mismo conjunto, pero utilizan conexiones diferentes.
 
-\head{Cruce por copia de orden}
-El operador \emph{Copy Order Crossover} (COX) sortea dos cortes comunes $a<b$. El primer hijo conserva el centro de su primer padre, ordena los destinos del extremo izquierdo según aparecen en el segundo padre y repite la operación con el derecho. El segundo hijo intercambia los papeles. Cada extremo mantiene su propio conjunto de destinos. En el anexo C se reconstruyen ambos hijos paso a paso.
+La población $P_0$ reúne cien individuos. El MATLAB lee las rutas guardadas en \texttt{ind.mat} para la comparación de escenarios [5]. Un reinicio del laboratorio web de Atlas GA genera una población nueva, mientras que la ejecución de las réplicas de este informe carga la población archivada [7].
 
-\head{Mutación, selección de supervivientes y parada}
-Cada hijo recibe una matriz de $n\times n$ indicadores independientes. Para cada posición $i=2,\ldots,n-1$, una fila completa de unos activa el intercambio entre $i$ e $i+1$. El recorrido avanza de izquierda a derecha. Como cada indicador vale uno con probabilidad $\mu$, la activación por fila tiene probabilidad $\mu^n$. En Lima empieza en $10^{-20}$ y pasa a $0{,}9^{20}\simeq0{,}1216$ tras el rescate.
+\subsection{Evaluación y ordenamiento inicial}
+Se calcula $F(r)$ para cada ruta de $P_0$ con la función de la sección anterior. La evaluación convierte la secuencia en una puntuación y permite ordenar la población de mayor a menor aptitud. Para ver las unidades, la ruta inicial guardada en la réplica de Estambul original recorre 115 km, tarda 204 minutos y cuesta 1\,126 TL. Con máximos por tramo de 55 km y 52 minutos se obtiene
+\[
+ F(r)=\frac{1-1126/2000}{115/55+204/52}\simeq0{,}072664.
+\]
+El algoritmo guarda la ruta con la mayor puntuación inicial. Ese valor sirve de referencia para medir el avance durante las generaciones.
 
-Se evalúan los cien hijos mutados, se combinan con los padres y se conservan las cien aptitudes más altas. La corrida termina al completar cien generaciones. En total se generan 10\,000 hijos, además de los cien individuos iniciales. Puede haber secuencias repetidas.
+\subsection{Selección de padres por torneo modificado}
+Para cada pareja, se sortean veinte posiciones de la población sin reemplazo. Se ordenan sus candidatos por $F$ y se elige el mejor como primer padre. El segundo es el candidato de mayor aptitud cuya \emph{secuencia} difiere de la del primero. Dos aptitudes iguales pueden corresponder a rutas distintas. Si la muestra consiste en copias de una sola ruta, se busca la mejor ruta distinta en la población completa [4, pp.~13--16] [5].
 
-La distinción entre fila e individuo es importante. Con $n-2$ filas elegibles, la probabilidad de activar por lo menos una es $1-(1-\mu^n)^{n-2}$. Cuando $\mu=0{,}9$, equivale a 90,30\% en Lima y 96,38\% en Estambul. El 28,24\% citado para doce destinos en [4, p.~21] corresponde a una fila.
+Si tampoco hay una ruta distinta en la población, el mecanismo de rescate intenta formarla mutando una copia del primer padre con $\mu=0{,}9$. La tasa alta se aplica desde entonces. El rescate puede devolver la misma ruta si no se activa ningún intercambio. El torneo decide quién se reproduce. Un individuo puede participar en varios torneos de la misma generación porque cada muestra se sortea por separado.
+
+\subsection{Cruzamiento por copia de orden}
+El \emph{Copy Order Crossover} (COX) usa dos cortes comunes que dividen a cada padre en extremo izquierdo, centro y extremo derecho [4, pp.~17--20]. En la convención de posiciones numeradas desde uno, los cortes después de $a$ y $b$ hacen que el centro ocupe las posiciones $a+1,\ldots,b$. Cada hijo conserva el centro de su padre de referencia. Para ordenar cada extremo se recorre al otro padre y se retienen solo los destinos que pertenecen a ese extremo. El segundo hijo se forma intercambiando el papel de ambos padres.
+
+La tabla 5 del artículo usa los padres $(1,7,2\mid4,3\mid6,5)$ y $(1,5,3\mid2,6\mid4,7)$. El primer hijo queda $(1,2,7\mid4,3\mid5,6)$ y el segundo, $(1,3,5\mid2,6\mid7,4)$. El centro de cada padre sigue en su lugar. Los extremos cambian de orden dentro de sus propios conjuntos. Así se mantienen el origen compartido y la visita única a cada museo. El anexo C muestra cómo se construye cada extremo.
+
+Se repiten la selección y el cruce cincuenta veces para obtener cien hijos. Una pareja produce dos descendientes en el mismo cruce.
+
+\subsection{Mutación por intercambios adyacentes}
+En cada hijo se genera una matriz de $n\times n$ indicadores independientes. Cada indicador vale uno con probabilidad $\mu$. Se recorren en orden las filas $i=2,\ldots,n-1$. Una fila completa de unos activa el intercambio entre los destinos de las posiciones $i$ e $i+1$. Se protege la primera posición para mantener el origen [4, pp.~20--21] [5]. Si se activa una fila posterior, su intercambio opera sobre la secuencia que dejaron las filas anteriores.
+
+Por ejemplo, si solo se activa la fila 3 en el primer hijo de la etapa anterior, $(1,2,7,4,3,5,6)$ pasa a $(1,2,4,7,3,5,6)$. El cruce combina dos rutas. La mutación modifica un hijo individual y puede alterar una posición que COX había conservado.
+
+\[
+ \Pr(\text{fila activa})=\mu^n,\qquad
+ \Pr(\text{al menos una fila activa})=1-(1-\mu^n)^{n-2}.
+\]
+Para los doce destinos del artículo y $\mu=0{,}9$, la probabilidad de activación de una fila es 28,24\%. La de activar alguna de las diez filas elegibles es 96,38\%. En Lima, con veinte destinos y la misma tasa, las probabilidades son 12,16\% y 90,30\%. Al inicio, con $\mu=0{,}1$, cada fila de Lima se activa con probabilidad $10^{-20}$.
+
+\subsection{Evaluación de los descendientes}
+Se vuelven a sumar distancia, tiempo y costo en el orden de cada hijo mutado y se calcula la aptitud con las mismas matrices y el presupuesto de la generación actual. El valor de los padres se puede conservar porque sus secuencias siguen intactas. En el MATLAB de los autores, cada hijo se califica inmediatamente después de mutarlo. En la implementación de Atlas GA se mutan todos los hijos y luego se evalúan antes del reemplazo [5, 7]. En ambos casos, la aptitud que entra a la selección de supervivientes corresponde a la secuencia resultante de la mutación.
+
+\subsection{Reemplazo elitista}
+Se reúnen los cien padres y los cien hijos evaluados, se ordenan los doscientos candidatos por aptitud y se conservan los cien mejores [5]. Sus rutas forman $P_{t+1}$. Un progenitor puede sobrevivir aunque no haya sido elegido en ningún torneo. Si una ruta aparece varias veces, cada copia ocupa su propio lugar en la lista.
+
+En un ejemplo reducido, si se conservan tres individuos y las aptitudes de los padres son $0{,}11$, $0{,}09$ y $0{,}08$, mientras que las de los hijos son $0{,}12$, $0{,}085$ y $0{,}07$, sobreviven los individuos con $0{,}12$, $0{,}11$ y $0{,}09$. El torneo anterior eligió progenitores. Este ordenamiento decide quién permanece en la población.
+
+\subsection{Registro, criterio de parada y salida}
+En cada generación se registra la mejor aptitud con la secuencia que la obtuvo y sus valores de distancia, tiempo y costo. Si todavía quedan generaciones, $P_{t+1}$ pasa al siguiente torneo. La configuración S6 termina en la generación 100 y devuelve la mejor ruta encontrada [4, tabla 6, 5]. Las cien generaciones producen 10\,000 descendientes. Parte de ese total puede corresponder a secuencias que ya aparecieron.
+
+La última mejora puede ocurrir antes del final. En la tabla 7 del artículo, S6 alcanza su mejor valor en la generación 7 y la corrida continúa hasta completar las cien previstas. La sección siguiente explica por qué el mejor valor se conserva y bajo qué condiciones puede mejorar.
 \section{Qué se conserva y qué converge}
 \head{Integridad del itinerario}
 Fijados los cortes, el padre divide sus destinos en tres conjuntos disjuntos. COX permuta el izquierdo y el derecho dentro de sus propios límites, y copia el central. La unión sigue siendo $V$ y cada identificador aparece una sola vez. Como ambos padres empiezan en $s$, este ocupa el primer lugar al ordenar el extremo izquierdo. La mutación solo intercambia posiciones posteriores. Por inducción, una población inicial válida produce rutas válidas en todas las generaciones, incluido el rescate.
