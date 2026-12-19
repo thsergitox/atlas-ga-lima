@@ -112,11 +112,14 @@ Un cromosoma representa la ruta completa. El valor del gen identifica un museo y
 \]
 Cada ruta admisible corresponde a una única permutación. Hay $11!=39\,916\,800$ para Estambul y $19!\approx1{,}216\times10^{17}$ para Lima. Un vector de inclusión de veinte bits tendría veinte unos para todas estas rutas. Codificar los identificadores por bloques de bits sí expresaría su orden, pero cambiar un solo bit podría duplicar un destino. En la permutación, reordenar una subsecuencia o intercambiar dos lugares conserva la cobertura sin reparación.
 
-La función ejecutada en el MATLAB de los autores maximiza la fracción del presupuesto que queda disponible por unidad de traslado normalizado [4, ec.~11--12, 5]:
+Sea $B>0$ el presupuesto de traslado, fijo en cada instancia y expresado en la misma moneda que el costo total $C(r)$. En Lima, $B=360$ soles. En las dos instancias de Estambul, $B=2\,000$ liras turcas. El cociente $C(r)/B$ indica qué fracción del presupuesto se gasta y $1-C(r)/B$ indica qué fracción queda disponible.
+
+Sean $d_{\max}$ y $t_{\max}$ la mayor distancia y el mayor tiempo entre dos destinos en sus respectivas matrices. Con los totales de la sección 3.1 se define el esfuerzo normalizado $A(r)$. La aptitud $F(r)$ divide la fracción disponible del presupuesto entre ese esfuerzo [4, ec.~11--12] [5].
 \[
- F(r)=\frac{1-C(r)/B}{A(r)},\qquad A(r)=D(r)/d_{\max}+T(r)/t_{\max}>0.
+ A(r)=\frac{D(r)}{d_{\max}}+\frac{T(r)}{t_{\max}}>0,\qquad
+ F(r)=\frac{1-C(r)/B}{A(r)}.
 \]
-Los máximos se toman de las dos matrices completas. Con diagonal cero, la normalización por rango de cada arco equivale a dividir entre su máximo. $F$ combina tres criterios en una puntuación. Si $C<B$, una reducción de distancia o de tiempo con las demás magnitudes fijas aumenta $F$. Una ruta puede exceder el presupuesto y permanecer en la población con aptitud negativa. Por ello, interpretamos el puntaje junto con las tres magnitudes.
+Con diagonal cero, normalizar por el rango de cada matriz equivale a dividir entre su máximo. Cuando $C(r)<B$, reducir distancia o tiempo con las demás magnitudes fijas aumenta la aptitud. Si $C(r)=B$, la aptitud vale cero. Si $C(r)>B$, la ruta recibe aptitud negativa y todavía puede permanecer en la población.
 
 \subsection{Los nueve pasos del escenario S6}
 La figura 1 y la tabla 6 de Şehab y Turan [4], junto con el código de los autores [5], definen el flujo. Denotamos por $n$ el número de museos, por $N=100$ el tamaño de la población y por $G=100$ el número de generaciones. La lista $P_t$ contiene las $N$ rutas al inicio de la generación $t+1$, con $P_0$ como población inicial. Se admiten copias de una misma ruta como individuos distintos.
