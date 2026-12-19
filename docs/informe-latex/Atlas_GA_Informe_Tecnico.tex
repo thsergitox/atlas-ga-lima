@@ -7,7 +7,7 @@
 \setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf, ItalicFont=lmsans10-oblique.otf]
 \setmonofont{lmmono10-regular.otf}[Scale=0.9]
 \usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
-\usepackage[margin=24mm]{geometry}
+\usepackage[left=23mm,right=23mm,top=20mm,bottom=20mm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,array,tabularx,xcolor,tikz,titlesec,needspace,caption,placeins}
 \definecolor{ink}{HTML}{132F44}
 \definecolor{teal}{HTML}{006C63}
@@ -16,7 +16,7 @@
 \definecolor{pale}{HTML}{E9F3F0}
 \definecolor{grid}{HTML}{C7D7D9}
 \usepackage[colorlinks=true,urlcolor=teal,linkcolor=ink,citecolor=ink,bookmarksnumbered]{hyperref}
-\hypersetup{pdftitle={Atlas GA. Orden de visita a museos con algoritmos genéticos},pdfauthor={Sergio Pezo, Arbues Perez y Kevin Condor},pdflang={es-PE}}
+\hypersetup{bookmarksopen=true,bookmarksopenlevel=1,pdftitle={Atlas GA. Orden de visita a museos con algoritmos genéticos},pdfauthor={Sergio Pezo, Arbues Perez y Kevin Condor},pdflang={es-PE}}
 
 \setlength{\parindent}{1.25em}
 \setlength{\parskip}{0pt}
@@ -30,15 +30,16 @@
 \renewcommand{\bottomfraction}{.78}
 \renewcommand{\textfraction}{.12}
 \renewcommand{\floatpagefraction}{.72}
+\setlength{\textfloatsep}{14pt plus 3pt minus 4pt}
+\setlength{\intextsep}{12pt plus 3pt minus 4pt}
 \captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false}
 
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcommand{\head}[1]{\subsection*{#1}}
+\newcommand{\head}[1]{\subsubsection*{#1}}
 \newcommand{\kicker}[1]{\par\smallskip\noindent\textbf{#1}\par}
 \newcommand{\fact}[1]{\begin{quote}\small#1\end{quote}}
 \newcommand{\refe}[2]{\par\hangindent=8mm\hangafter=1\noindent\makebox[8mm][l]{\textbf{[#1]}}#2\par}
-\newcommand{\newann}[2]{\FloatBarrier\Needspace{5\baselineskip}\section{#2}}
 \newcommand{\Om}{\Omega_s}
 \newcommand{\pr}{\mathbb P}
 \newcommand{\ex}{\mathbb E}
@@ -71,7 +72,7 @@ La planificación turística combina tres decisiones que a menudo se confunden. 
 
 \begin{table}[htbp]
 \centering
-\caption*{Tabla 1. Antecedentes seleccionados por el tipo de decisión y las restricciones que resuelven.}
+\caption{Antecedentes seleccionados por el tipo de decisión y las restricciones que resuelven.}
 \begin{tabularx}{\linewidth}{@{}L{3.5cm}Y Y@{}}
 \toprule
 \textbf{Trabajo} & \textbf{Decisión que modela} & \textbf{Relación con Atlas GA}\\\midrule
@@ -83,25 +84,26 @@ Garcia et al. (2013) [3] & Integra transporte público, horarios de apertura y t
 \end{table}
 
 \head{Pregunta y objetivos}
-¿Cuánto mejora el orden de visita al aplicar el algoritmo genético y qué puede demostrarse sobre la calidad de la ruta que entrega? Para responder, reconstruimos el método del artículo, lo trasladamos a matrices viales de Lima y examinamos qué conserva cada operación. Después contrastamos la ruta obtenida con una regla local y con el mejor valor matemáticamente posible bajo la misma función. El análisis termina con las restricciones que harían falta para convertir la propuesta de orden en una agenda real.
+¿Cuánto mejora el orden de visita al aplicar el algoritmo genético y qué puede demostrarse sobre la calidad de la ruta que entrega? Para responder, reconstruimos el método del artículo, lo trasladamos a matrices viales de Lima y examinamos qué conserva cada operación. Después contrastamos la ruta obtenida con una regla local y con el mejor valor matemáticamente posible bajo la misma función. La sección~\ref{sec:problema} delimita el problema. La sección~\ref{sec:solucion} justifica la representación y el algoritmo. La sección~\ref{sec:resultados} contrasta los resultados del artículo con los de Atlas GA.
 
-\head{Criterio de evaluación}
-Una mejora frente al mejor individuo inicial permite contestar si la búsqueda aportó valor. Superar una regla sencilla permite evaluar si compensa ejecutar el algoritmo. La comparación con el óptimo mide cuánto margen queda. Para que el contraste sea interpretable se mantiene el mismo origen y se puntúa cada alternativa con las mismas matrices y el mismo presupuesto dentro de cada instancia.
-\section{El problema de ordenar las visitas}
+\FloatBarrier
+\section{Descripción del problema}
+\label{sec:problema}
+
 Sea $V=\{1,\ldots,n\}$ el conjunto de museos. Para cada par dirigido $i\ne j$ disponemos de distancia $d_{ij}$ en kilómetros, tiempo $t_{ij}$ en minutos y costo de traslado $c_{ij}$ en la moneda del caso. Se fija el museo inicial $s$. El visitante puede terminar en cualquier otro museo. Por ello, una ruta $r=(r_1,\ldots,r_n)$ utiliza $n-1$ tramos y su evaluación termina al llegar a $r_n$.
 \[
  D(r)=\sum_{k=1}^{n-1}d_{r_k r_{k+1}},\quad
  T(r)=\sum_{k=1}^{n-1}t_{r_k r_{k+1}},\quad
  C(r)=\sum_{k=1}^{n-1}c_{r_k r_{k+1}}.
 \]
-Buscamos el camino hamiltoniano abierto de mayor aptitud, es decir, la mejor secuencia completa según el criterio de la sección 3. La obligación de visitar cada museo una vez limita el conjunto admisible. El presupuesto interviene en la comparación de secuencias. Una ruta cara puede permanecer temporalmente en la población y aportar un buen tramo a otra ruta.
+Buscamos el camino hamiltoniano abierto de mayor aptitud, es decir, la mejor secuencia completa según la función de la sección~\ref{sec:aptitud}. La obligación de visitar cada museo una vez limita el conjunto admisible. El presupuesto interviene en la comparación de secuencias. Una ruta cara puede permanecer temporalmente en la población y aportar un buen tramo a otra ruta.
 
 \head{Del artículo a tres instancias comparables}
 Şehab y Turan prepararon matrices con Bing Maps para 98 destinos de Estambul y experimentaron con doce museos. Su estimación histórica considera gratuito el desplazamiento de hasta un kilómetro y aplica un modelo de taxi con tarifa mínima a los demás tramos [4, pp.~8--10, 21--22]. Conservamos sus costos originales en las dos instancias de Estambul. Así se puede estudiar qué sucede al sustituir la distancia y el tiempo sin introducir una segunda tarifa.
 
 \begin{table}[htbp]
 \centering
-\caption*{Tabla 2. Datos de las corridas archivadas [5--8]. ORS designa openrouteservice. Se excluye la diagonal.}
+\caption{Datos de las corridas archivadas [5--8]. ORS designa openrouteservice. Se excluye la diagonal.}\label{tab:instancias}
 \begin{tabularx}{\linewidth}{@{}L{3.45cm}c L{3.05cm} Y@{}}
 \toprule
 \textbf{Instancia} & \textbf{Pares} & \textbf{Origen y presupuesto} & \textbf{Información de cada arco}\\\midrule
@@ -118,8 +120,41 @@ El proyecto pasó de diez a veinte museos y ajustó el presupuesto didáctico de
 Para $i\ne j$ se fijó $c_{ij}=\max\{8,\,4+2{,}5d_{ij}\}$, con diagonal cero. El mínimo por traslado impide que dos rutas de igual kilometraje tengan necesariamente el mismo costo. Los tiempos excluyen tráfico en vivo, acceso a pie y permanencia en sala. Las tarifas son supuestos académicos [7, 8].
 
 La versión inicial del proyecto aproximaba la distancia en línea geodésica. Sustituirla por trayectos viales permitió evaluar el mismo recorrido que se dibuja en el mapa. La separación máxima entre el punto cartográfico del museo y el extremo vial elegido por ORS fue de 107,9 m en Lima y 354,8 m en Estambul. El vehículo puede terminar su recorrido a cierta distancia de una entrada.
-\section{Representación y evaluación de una ruta}
-\head{Por qué el cromosoma es una permutación}
+
+\subsection{Restricciones, barrios y entropía}
+\label{sec:restricciones}
+
+En las ecuaciones 4 y 5 de [4], cada vértice tiene una entrada y una salida. Junto con la eliminación de subciclos, esa condición describe un circuito. Los archivos \texttt{Fitness.m} y \texttt{TravelCost.m} suman hasta la penúltima posición. La última visita queda libre de retorno. El análisis de Atlas GA sigue ese camino abierto [5, 7].
+
+\begin{table}[htbp]
+\centering
+\caption{Contraste entre el problema formulado y los controles que ejecuta el programa.}
+\begin{tabularx}{\linewidth}{@{}L{3.2cm}Y Y@{}}
+\toprule
+\textbf{Condición} & \textbf{Artículo} & \textbf{Implementación de Atlas GA}\\\midrule
+Cobertura & Visitar los lugares elegidos una vez. & Permutación completa y origen protegido.\\
+Presupuesto & Interviene en el ahorro usado en la aptitud. & Se admiten costos sobre $B$ con aptitud negativa.\\
+Barrio completo & Se pide terminar un grupo antes de salir [4, p.~12]. & Sin filtro de contigüidad ni penalización por reingreso.\\
+Preferencias & El turista indica lugares y presupuesto. & Conjuntos predefinidos. El laboratorio permite elegir el inicio.\\
+Horarios y visitas & Se reconocen límites al usar factores de traslado. & Sin ventanas de apertura, aforo ni duración de visita.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\head{Cómo interpretar los valores publicados}
+La tabla 2 de [4] asigna $A=\{6\}$, $B=\{12\}$, $C=\{4\}$, $D=\{7,8,9,10,11\}$, $E=\{1,2,5\}$ y $F=\{3\}$. Aquí las letras designan barrios. La entropía de Shannon $-\sum_j p_j\log_2 p_j$ calculada con frecuencias de barrio vale siempre 2,2213 bits, pues cualquier orden conserva los tamaños $1,1,1,5,3,1$. Esas frecuencias por sí solas no permiten detectar si se regresa a una zona.
+
+Se pueden reconstruir los valores de la tabla 3 si cada bloque consecutivo de un barrio se trata como una categoría separada. Para longitudes de bloque $\ell_j$, se toma $p_j=\ell_j/12$. La ruta R1, con seis bloques, da 2,2213 bits. En R6, doce bloques de longitud uno dan $\log_2 12=3{,}5850$. Para R11, las longitudes $1,1,3,3,1,1,2$ dan 2,6258. La ecuación 13 deja implícita la separación de bloques. Esta lectura concuerda con los tres valores publicados y debe entenderse como una reconstrucción.
+
+\FloatBarrier
+\section{Descripción de la solución}
+\label{sec:solucion}
+
+La propuesta adapta el algoritmo genético del artículo a una ruta abierta desde un origen fijo. La representación y los operadores se eligen para mantener itinerarios válidos. Los apartados siguientes desarrollan el ciclo completo, muestran un cruce reproducible y establecen qué garantías se pueden demostrar.
+
+\subsection{Representación por permutaciones}
+\label{sec:representacion}
+
 En el artículo, la variable binaria $x_{ij}$ vale uno si se usa el arco $i\to j$. En el algoritmo, el gen de la posición $k$ guarda el identificador del $k$-ésimo museo. Son dos descripciones relacionadas. A partir de $r=(1,4,3,2)$ se obtiene $x_{14}=x_{43}=x_{32}=1$ y cero para los demás arcos. El número 4 identifica un lugar. Su magnitud carece de significado como distancia o preferencia.
 
 \begin{figure}[htbp]
@@ -134,7 +169,7 @@ En el artículo, la variable binaria $x_{ij}$ vale uno si se usa el arco $i\to j
 \foreach \i in {0,1,2}{\draw[->,teal,thick](\i+.35,0)--(\i+.62,0);}
 \node[anchor=west,text=muted] at (3.65,0) {Tres tramos};
 \end{tikzpicture}
-\caption*{Figura 1. Ejemplo de cuatro destinos. El orden de lectura determina la dirección de cada arco.}
+\caption{Ejemplo de cuatro destinos. El orden de lectura determina la dirección de cada arco.}
 \end{figure}
 
 Con $r_1=s$ y sin repeticiones, el espacio de búsqueda es
@@ -146,7 +181,9 @@ Cada orden admisible corresponde a un único cromosoma y viceversa. Con doce mus
 
 Un vector de veinte bits que marque los museos visitados tendría veinte unos para cualquier solución. Codificar cada identificador en bits permitiría expresar el orden, aunque un cambio aislado podría repetir un destino. Por ejemplo, al cambiar $100_2$ por $101_2$ en una ruta que ya contiene el 5 se pierde el 4. La permutación representa directamente la decisión y permite diseñar operadores que preservan su validez [9, 10].
 
-\head{Qué significa una aptitud mayor}
+\subsection{Función de aptitud}
+\label{sec:aptitud}
+
 Sean $B>0$ el presupuesto, $d_{\max}$ y $t_{\max}$ los máximos de sus matrices. Definimos la carga de traslado $A$ y la fracción disponible $R$. El programa maximiza
 \[
  A(r)=\frac{D(r)}{d_{\max}}+\frac{T(r)}{t_{\max}},\qquad
@@ -155,8 +192,10 @@ Sean $B>0$ el presupuesto, $d_{\max}$ y $t_{\max}$ los máximos de sus matrices.
 La diagonal cero hace que normalizar cada arco por mínimo y máximo equivalga a dividirlo por el máximo. Como se suman varios arcos, $A$ puede exceder uno. Para $C<B$, reducir distancia o tiempo manteniendo lo demás fijo mejora $F$. Para $C>B$, al aumentar $A$ el cociente negativo se acerca a cero. El signo explica por qué conviene examinar también las magnitudes físicas y comprobar el presupuesto por separado.
 
 La ecuación 11 del artículo emplea $(B-C)/(D+T)$ y la ecuación 12 presenta la normalización. Seguimos la forma ejecutada en \texttt{Fitness.m} [5]. Con $B$ fijo, dividir el ahorro por $B$ mantiene la clasificación de las rutas y cambia la escala de la puntuación. El resultado es una función escalar que admite compensaciones entre los tres criterios.
-\section{Algoritmo genético de Şehab y Turan}
+
+\subsection{Ciclo del algoritmo de Şehab y Turan}
 \label{sec:ciclo-genetico}
+
 Esta sección desarrolla el procedimiento de la figura 1 del artículo [4]. Seguimos el escenario S6 de su tabla 6, que combina el torneo modificado con el cruce COX durante cien generaciones. El MATLAB de los autores precisa el orden de ejecución, la proporción de descendientes y el reemplazo [5]. Los ejemplos de Atlas GA [7] ayudan a verificar operaciones concretas.
 
 \begin{figure}[htbp]
@@ -186,243 +225,34 @@ Esta sección desarrolla el procedimiento de la figura 1 del artículo [4]. Segu
 \draw[->,thick,teal] (reemplazo)--(parada);
 \draw[->,thick,teal] (parada.east) -- ++(.12,0) |- (seleccion.east);
 \end{tikzpicture}
-\caption*{Figura 2. Ciclo del escenario S6. En cada generación se repite la pareja de pasos 4 y 5 hasta completar los hijos. Al registrar el nuevo estado, el ciclo vuelve al paso 4 si quedan generaciones. Elaboración a partir de la figura 1 del artículo y de su código MATLAB [4, 5].}
+\caption{Ciclo del escenario S6. En cada generación se repite la pareja de pasos 4 y 5 hasta completar los hijos. Al registrar el nuevo estado, el ciclo vuelve al paso 4 si quedan generaciones. Elaboración a partir de la figura 1 del artículo y de su código MATLAB [4, 5].}
 \end{figure}
 
-\subsection{Datos del problema y parámetros}
+\subsubsection{Datos del problema y parámetros}
 La entrada fija el conjunto de museos, el origen, el presupuesto y las tres matrices de traslado. El caso original de Estambul usa doce museos, comienza en el museo Pelit, identificado con el número 6, y utiliza un presupuesto de 2\,000 TL [4, pp.~8--10, 21--22]. El escenario S6 fija cien individuos y cien generaciones. El programa de los autores configura una proporción de descendientes de uno y una tasa de mutación inicial $\mu=0{,}1$ [5]. Con ello se producen cien hijos por generación.
 
-\subsection{Construcción de la población inicial}
+\subsubsection{Construcción de la población inicial}
 Cada individuo es una secuencia completa que conserva el origen y permuta los demás museos. El artículo genera órdenes aleatorios y registra la población inicial de Estambul [4, pp.~10--11, 21--22]. Por ejemplo, con origen 6, las rutas $(6,12,4,8)$ y $(6,8,12,4)$ son válidas para una instancia de cuatro destinos. Las dos cubren el mismo conjunto, pero utilizan conexiones diferentes.
 
 La población $P_0$ reúne cien individuos. El MATLAB lee las rutas guardadas en \texttt{ind.mat} para la comparación de escenarios [5]. Un reinicio del laboratorio web de Atlas GA genera una población nueva, mientras que la ejecución de las réplicas de este informe carga la población archivada [7].
 
-\subsection{Evaluación y ordenamiento inicial}
-Se calcula $F(r)$ para cada ruta de $P_0$ con la función de la sección anterior. La evaluación convierte la secuencia en una puntuación y permite ordenar la población de mayor a menor aptitud. Para ver las unidades, la ruta inicial guardada en la réplica de Estambul original recorre 115 km, tarda 204 minutos y cuesta 1\,126 TL. Con máximos por tramo de 55 km y 52 minutos se obtiene
+\subsubsection{Evaluación y ordenamiento inicial}
+Se calcula $F(r)$ para cada ruta de $P_0$ con la función de la sección~\ref{sec:aptitud}. La evaluación convierte la secuencia en una puntuación y permite ordenar la población de mayor a menor aptitud. Para ver las unidades, la ruta inicial guardada en la réplica de Estambul original recorre 115 km, tarda 204 minutos y cuesta 1\,126 TL. Con máximos por tramo de 55 km y 52 minutos se obtiene
 \[
  F(r)=\frac{1-1126/2000}{115/55+204/52}\simeq0{,}072664.
 \]
 El algoritmo guarda la ruta con la mayor puntuación inicial. Ese valor sirve de referencia para medir el avance durante las generaciones.
 
-\subsection{Selección de padres por torneo modificado}
+\subsubsection{Selección de padres por torneo modificado}
 Para cada pareja, se sortean veinte posiciones de la población sin reemplazo. Se ordenan sus candidatos por $F$ y se elige el mejor como primer padre. El segundo es el candidato de mayor aptitud cuya \emph{secuencia} difiere de la del primero. Dos aptitudes iguales pueden corresponder a rutas distintas. Si la muestra consiste en copias de una sola ruta, se busca la mejor ruta distinta en la población completa [4, pp.~13--16] [5].
 
 Si tampoco hay una ruta distinta en la población, el mecanismo de rescate intenta formarla mutando una copia del primer padre con $\mu=0{,}9$. La tasa alta se aplica desde entonces. El rescate puede devolver la misma ruta si no se activa ningún intercambio. El torneo decide quién se reproduce. Un individuo puede participar en varios torneos de la misma generación porque cada muestra se sortea por separado.
 
-\subsection{Cruzamiento por copia de orden}
-El \emph{Copy Order Crossover} (COX) usa dos cortes comunes que dividen a cada padre en extremo izquierdo, centro y extremo derecho [4, pp.~17--20]. En la convención de posiciones numeradas desde uno, los cortes después de $a$ y $b$ hacen que el centro ocupe las posiciones $a+1,\ldots,b$. Cada hijo conserva el centro de su padre de referencia. Para ordenar cada extremo se recorre al otro padre y se retienen solo los destinos que pertenecen a ese extremo. El segundo hijo se forma intercambiando el papel de ambos padres.
+\subsubsection{Cruzamiento por copia de orden}
+El \emph{Copy Order Crossover} (COX) usa dos cortes comunes que dividen a cada padre en extremo izquierdo, centro y extremo derecho [4, pp.~17--20]. El primer corte $a$ se sortea entre 2 y $n-2$. El segundo, $b$, se sortea entre $a+1$ y $n-1$. El centro ocupa las posiciones $a+1,\ldots,b$, de modo que puede contener entre 1 y $n-3$ destinos. Cada hijo conserva el centro de su padre de referencia. Para ordenar cada extremo se recorre al otro padre y se retienen solo los destinos que pertenecen a ese extremo. El segundo hijo se forma intercambiando el papel de ambos padres.
 
-La tabla 5 del artículo usa los padres $(1,7,2\mid4,3\mid6,5)$ y $(1,5,3\mid2,6\mid4,7)$. El primer hijo queda $(1,2,7\mid4,3\mid5,6)$ y el segundo, $(1,3,5\mid2,6\mid7,4)$. El centro de cada padre sigue en su lugar. Los extremos cambian de orden dentro de sus propios conjuntos. Así se mantienen el origen compartido y la visita única a cada museo. El anexo C muestra cómo se construye cada extremo.
-
-Se repiten la selección y el cruce cincuenta veces para obtener cien hijos. Una pareja produce dos descendientes en el mismo cruce.
-
-\subsection{Mutación por intercambios adyacentes}
-En cada hijo se genera una matriz de $n\times n$ indicadores independientes. Cada indicador vale uno con probabilidad $\mu$. Se recorren en orden las filas $i=2,\ldots,n-1$. Una fila completa de unos activa el intercambio entre los destinos de las posiciones $i$ e $i+1$. Se protege la primera posición para mantener el origen [4, pp.~20--21] [5]. Si se activa una fila posterior, su intercambio opera sobre la secuencia que dejaron las filas anteriores.
-
-Por ejemplo, si solo se activa la fila 3 en el primer hijo de la etapa anterior, $(1,2,7,4,3,5,6)$ pasa a $(1,2,4,7,3,5,6)$. El cruce combina dos rutas. La mutación modifica un hijo individual y puede alterar una posición que COX había conservado.
-
-\[
- \Pr(\text{fila activa})=\mu^n,\qquad
- \Pr(\text{al menos una fila activa})=1-(1-\mu^n)^{n-2}.
-\]
-Para los doce destinos del artículo y $\mu=0{,}9$, la probabilidad de activación de una fila es 28,24\%. La de activar alguna de las diez filas elegibles es 96,38\%. En Lima, con veinte destinos y la misma tasa, las probabilidades son 12,16\% y 90,30\%. Al inicio, con $\mu=0{,}1$, cada fila de Lima se activa con probabilidad $10^{-20}$.
-
-\subsection{Evaluación de los descendientes}
-Se vuelven a sumar distancia, tiempo y costo en el orden de cada hijo mutado y se calcula la aptitud con las mismas matrices y el presupuesto de la generación actual. El valor de los padres se puede conservar porque sus secuencias siguen intactas. En el MATLAB de los autores, cada hijo se califica inmediatamente después de mutarlo. En la implementación de Atlas GA se mutan todos los hijos y luego se evalúan antes del reemplazo [5, 7]. En ambos casos, la aptitud que entra a la selección de supervivientes corresponde a la secuencia resultante de la mutación.
-
-\subsection{Reemplazo elitista}
-Se reúnen los cien padres y los cien hijos evaluados, se ordenan los doscientos candidatos por aptitud y se conservan los cien mejores [5]. Sus rutas forman $P_{t+1}$. Un progenitor puede sobrevivir aunque no haya sido elegido en ningún torneo. Si una ruta aparece varias veces, cada copia ocupa su propio lugar en la lista.
-
-En un ejemplo reducido, si se conservan tres individuos y las aptitudes de los padres son $0{,}11$, $0{,}09$ y $0{,}08$, mientras que las de los hijos son $0{,}12$, $0{,}085$ y $0{,}07$, sobreviven los individuos con $0{,}12$, $0{,}11$ y $0{,}09$. El torneo anterior eligió progenitores. Este ordenamiento decide quién permanece en la población.
-
-\subsection{Registro, criterio de parada y salida}
-En cada generación se registra la mejor aptitud con la secuencia que la obtuvo y sus valores de distancia, tiempo y costo. Si todavía quedan generaciones, $P_{t+1}$ pasa al siguiente torneo. La configuración S6 termina en la generación 100 y devuelve la mejor ruta encontrada [4, tabla 6, 5]. Las cien generaciones producen 10\,000 descendientes. Parte de ese total puede corresponder a secuencias que ya aparecieron.
-
-La última mejora puede ocurrir antes del final. En la tabla 7 del artículo, S6 alcanza su mejor valor en la generación 7 y la corrida continúa hasta completar las cien previstas. La sección siguiente explica por qué el mejor valor se conserva y bajo qué condiciones puede mejorar.
-\section{Qué se conserva y qué converge}
-\head{Integridad del itinerario}
-Fijados los cortes, el padre divide sus destinos en tres conjuntos disjuntos. COX permuta el izquierdo y el derecho dentro de sus propios límites, y copia el central. La unión sigue siendo $V$ y cada identificador aparece una sola vez. Como ambos padres empiezan en $s$, este ocupa el primer lugar al ordenar el extremo izquierdo. La mutación solo intercambia posiciones posteriores. Por inducción, una población inicial válida produce rutas válidas en todas las generaciones, incluido el rescate.
-
-\head{Del cruce PMX al cruce COX}
-Goldberg y Lingle [9, pp.~156--157] estudian la supervivencia de patrones de posiciones bajo el cruce parcialmente mapeado (PMX). Ambos operadores trabajan con permutaciones. Lo que cambia al aplicar su razonamiento a Atlas GA es el espacio con origen fijo, la forma de combinar los padres y la ley de los cortes. El objetivo de esta prueba es precisar qué información puede heredar un hijo.
-
-Llamamos $H$ al conjunto de rutas que colocan ciertos destinos en posiciones prefijadas. Sea $p\in H$ un padre y $h$ el hijo que copia su centro. Sean $u$ y $v$ la primera y la última posición exigidas, excluido el origen. El evento $W$ consiste en que el bloque copiado cubra todas esas posiciones. Como el centro ocupa de $a+1$ a $b$, basta que $a<u$ y $b\ge v$. Entonces $h$ cumple el esquema. Para padres fijos y antes de la mutación,
-\[
- \pr(h\in H)\ \ge\ \pr(W)
- =\frac{n-v}{n-3}\sum_{a=2}^{\min(u-1,n-2)}\frac{1}{n-1-a}.
-\]
-En Lima, para las posiciones 7 y 9, el resultado es 21,76\%. Se trata de una cota previa a la mutación. La calidad de los nuevos enlaces en los extremos decide cuánto cambia el valor de la ruta. El anexo D deriva la expresión y el anexo E la contrasta con los 153 pares de cortes posibles para dos padres concretos.
-
-\head{Convergencia de la mejor aptitud}
-Sea $b_t$ la mejor aptitud de los padres y $y_t$ la mejor de los hijos después de mutar. El reemplazo conserva el máximo de los dos grupos. Si los datos y el presupuesto permanecen fijos,
-\[
- b_{t+1}=\max\{b_t,y_t\}\ge b_t,\qquad
- b_{t+1}-b_t=\max\{0,y_t-b_t\}.
-\]
-El conjunto $\{F(r):r\in\Om\}$ es finito. Cada mejora estricta consume un nivel disponible superior y ningún descenso puede recuperarlo. Por tanto, en una continuación indefinida la sucesión se vuelve constante tras un número finito de mejoras. El número de mejoras estrictas está acotado por $|\{F(r):r\in\Om\}|-1$. La demostración deja abierto cuál será el nivel final y cuándo llegará la última mejora.
-
-\fact{\textbf{Alcance.} La supervivencia de un esquema describe a un hijo. La estabilización describe el mejor valor poblacional. Para certificar una ruta concreta hace falta descartar todas las rutas de mayor aptitud. Los anexos E--G desarrollan esa distinción.}
-\section{Resultados y discusión}
-\head{Qué consiguió el estudio original}
-Şehab y Turan compararon doce configuraciones [4, tablas 6 y 7]. Con cien individuos y cien generaciones, el torneo convencional con cruce cíclico (S2) alcanzó 0,0942. El torneo modificado con COX (S6) alcanzó 0,1339 en la generación 7. Con cincuenta individuos y cincuenta generaciones, S8 y S12 alcanzaron 0,0870 y 0,1267. Los autores promediaron las dos mejoras relativas y publicaron 43,89\%. La comparación cambia dos operadores a la vez. El anexo A examina comparaciones que mantienen constante uno de ellos.
-
-\head{Qué ocurrió al ejecutar Atlas GA}
-Recalculamos las métricas de los 101 estados por instancia, desde la mejor ruta inicial hasta la generación 100. La columna $F^*$ contiene el máximo certificado en cada caso. La brecha se define como $100(F^*-F_{\rm final})/F^*$ y se calcula antes de redondear.
-
-\begin{table}[htbp]
-\centering
-\caption*{Tabla 3. Una corrida guardada por instancia. En Estambul original, el máximo exacto redondea al valor publicado para S6. La corrida propia terminó por debajo de él.}
-\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
-\toprule
-\textbf{Instancia} & $F_0$ & $F_{\rm final}$ & $F^*$ & \textbf{Brecha} & \textbf{Última mejora}\\\midrule
-Estambul original & 0,07266 & 0,12885 & 0,13388 & 3,76\% & 10\\
-Estambul vial & 0,07921 & 0,14587 & 0,14587 & 0,00\% & 4\\
-Lima vial & $-0{,}00159$ & 0,02753 & 0,05042 & 45,41\% & 63\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[x=.136cm,y=.0355cm,font=\sffamily\footnotesize]
-\foreach \v in {0,25,50,75,100}{\draw[grid] (0,\v)--(100,\v);\node[left,text=muted] at (0,\v){\v};}
-\foreach \v in {0,20,40,60,80,100}{\node[below,text=muted] at (\v,-5){\v};}
-\draw[ink,thick,densely dashed] (0,54.27677) -| (1,70.83297) -| (2,88.75603) -| (3,93.02351) -| (4,94.85864) -| (5,95.82717) -| (10,96.24155) -| (100,96.24155);
-\draw[teal,line width=1.2pt] (0,54.30353) -| (1,67.83374) -| (2,79.48834) -| (3,86.03889) -| (4,100.00000) -| (100,100.00000);
-\draw[gold,line width=1.2pt] (0,-3.15349) -| (1,13.99748) -| (2,17.21779) -| (3,28.77145) -| (4,39.50574) -| (5,43.65550) -| (6,45.94937) -| (10,47.20532) -| (11,48.11346) -| (12,48.74282) -| (13,49.81056) -| (14,50.46414) -| (15,51.84859) -| (16,52.88051) -| (17,54.31099) -| (63,54.59487) -| (100,54.59487);
-\node[above right,teal] at (21,100){Estambul vial};
-\node[below right,ink] at (53,96){Estambul original};
-\node[below right,gold] at (66,54){Lima vial};
-\node[above left,text=muted] at (0,100){\%};
-\node[below,text=muted] at (50,-18){Generación};
-\end{tikzpicture}
-\caption*{Figura 3. Mejor aptitud como porcentaje del óptimo propio, $100b_t/F^*$. El valor de Lima empieza ligeramente por debajo de cero. Fuente de las trazas [7].}
-\end{figure}
-
-Con las matrices originales de Estambul, la ruta final archivada necesitó 87 km, 149 minutos y 854 TL. Es la secuencia R1 de la tabla 3 de [4], donde figura con 0,1286. El recálculo con los archivos disponibles da 0,128845. Conservamos ambos valores porque el redondeo a cuatro decimales por sí solo no explica la diferencia.
-
-En Lima ninguna de las cien rutas iniciales cumplía el presupuesto. En la primera generación la mejor costó S/ 330,50. Entre las generaciones 17 y 62 la curva permaneció en 0,027385. La mejora de la generación 63 llevó la aptitud a 0,027528. Detenerse tras veinte generaciones sin avance habría omitido esa mejora. En Estambul, dos mesetas visualmente parecidas corresponden a situaciones distintas. Solo la corrida vial igualó el máximo.
-\head{¿Cuánto ayudó el algoritmo en Lima?}
-Frente a la mejor ruta inicial, la corrida archivada redujo 41,10 km (35,41\%), 49,96 minutos (26,44\%) y S/ 94,08 (25,62\%). Como la aptitud inicial era negativa, el cambio se expresa en puntos de aptitud, $+0{,}029118$. Para contrastar esta mejora, construimos una ruta que parte del mismo museo y elige siempre el destino pendiente más cercano por distancia vial. En caso de empate se elige el menor identificador.
-
-\begin{table}[htbp]
-\centering
-\caption*{Tabla 4. Todas las rutas se evalúan con las mismas matrices y S/ 360. El tiempo comprende solo traslados en automóvil.}
-\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
-\toprule
-\textbf{Ruta de Lima} & \textbf{km} & \textbf{min} & \textbf{S/} & \textbf{Aptitud}\\\midrule
-Mejor de la población inicial & 116,09 & 188,96 & 367,25 & $-0{,}001590$\\
-Genética archivada & 74,99 & 139,01 & 273,17 & 0,027528\\
-Vecino más cercano & 61,03 & 121,51 & 241,53 & 0,044351\\
-Mejor de 30 réplicas adicionales & 61,84 & 117,55 & 241,37 & 0,044976\\
-Óptimo de la función & 58,57 & 114,37 & 232,14 & 0,050423\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\head{Variación entre ejecuciones}
-Ejecutamos treinta réplicas por instancia con las mismas cien rutas iniciales de cada archivo. Variaron los sorteos del torneo, los cortes y la mutación. Las tres corridas archivadas quedan fuera de esta muestra. La referencia del vecino obtuvo 0,097076 en Estambul original y 0,117335 en Estambul vial.
-
-\begin{table}[htbp]
-\centering
-\caption*{Tabla 5. Frecuencias observadas con poblaciones iniciales fijas. Las rutas y los valores individuales acompañan el informe.}
-\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
-\toprule
-\textbf{Instancia} & \textbf{Mediana de $F$} & \textbf{Brecha mediana} & \textbf{Superó al vecino} & \textbf{Óptimos}\\\midrule
-Estambul original & 0,132994 & 0,66\% & 30/30 & 1/30\\
-Estambul vial & 0,141680 & 2,87\% & 30/30 & 12/30\\
-Lima vial & 0,032401 & 35,74\% & 2/30 & 0/30\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-En Lima, la mejor réplica recorrió 0,81 km más que el vecino más cercano y tardó 3,96 minutos menos. Esa compensación y un costo algo menor bastaron para ganar en aptitud. Ocurrió pocas veces. En Estambul las sesenta réplicas superaron la referencia local. Las ciudades difieren en tamaño, geometría y costos, por lo que el contraste no identifica por sí solo la causa de esa diferencia.
-
-\section{Conclusiones}
-La permutación con origen fijo expresa exactamente el orden de visita y facilita verificar la validez de cada descendiente. COX conserva un centro reconocible y el elitismo protege la mejor puntuación. La prueba y las corridas coinciden en un límite importante. Una población puede dejar de mejorar lejos del óptimo.
-
-En Lima el algoritmo sí redujo los desplazamientos respecto del punto de partida. Para elegir una ruta entre los métodos ensayados conviene comparar siempre la solución con el vecino más cercano. La siguiente evaluación debería variar la población inicial y aislar el cambio de operador. Una agenda turística requeriría además duración de visitas, horarios y una regla explícita de gasto máximo.
-\FloatBarrier
-\section*{Referencias}
-\addcontentsline{toc}{section}{Referencias}
-\begingroup\fontsize{10.5}{12.5}\selectfont\setlength{\parskip}{6pt}
-\kicker{Turismo y planificación de itinerarios}
-\refe{1}{Ministerio de Comercio Exterior y Turismo del Perú. \emph{Lima. Reporte regional de turismo, año 2025}, pp.~4--5. Datos de visitas del Ministerio de Cultura. \href{https://cdn.www.gob.pe/uploads/document/file/7930772/6659083-reporte-regional-de-turismo-lima-ano-2025.pdf?v=1774990751\#page=4}{Informe regional, sección Lugares turísticos}.}
-\refe{2}{Vansteenwegen, P., Souffriau, W., Vanden Berghe, G. y Van Oudheusden, D. (2011). The City Trip Planner: An expert system for tourists. \emph{Expert Systems with Applications}, 38(6), 6540--6546. \href{https://doi.org/10.1016/j.eswa.2010.11.085}{doi.org/10.1016/j.eswa.2010.11.085}.}
-\refe{3}{Garcia, A., Vansteenwegen, P., Arbelaitz, O., Souffriau, W. y Linaza, M. T. (2013). Integrating public transportation in personalised electronic tourist guides. \emph{Computers \& Operations Research}, 40(3), 758--774. \href{https://doi.org/10.1016/j.cor.2011.03.020}{doi.org/10.1016/j.cor.2011.03.020}.}
-\refe{4}{Şehab, M. y Turan, M. (2024). An enhanced genetic algorithm solution for itinerary recommendation considering various constraints. \emph{PeerJ Computer Science}, 10, e2340. \href{https://doi.org/10.7717/peerj-cs.2340}{doi.org/10.7717/peerj-cs.2340}. Se consultaron las ecuaciones 1--13, las tablas 2--9 y los resultados de Burma14.}
-\kicker{Implementaciones y datos}
-\refe{5}{Şehab, M. \emph{GA-for-Itinerary-Planning}. Repositorio MATLAB, revisión \texttt{7cd096d}. \href{https://github.com/MuhammedSehab/GA-for-Itinerary-Planning/tree/7cd096d5987e1eab27ca5042ce516ef47ad0253d/Turism_Istanbul}{Código y matrices de Estambul}.}
-\refe{6}{Arbues. \emph{GA Itinerary Planning PC3}. Adaptación a Python y archivos de Estambul, revisión \texttt{e84ed98}. \href{https://github.com/Arbues/ga-itinerary-planning-pc3/tree/e84ed98c8ecd65bf269da847ee26147f1f282d70}{Repositorio de la adaptación}.}
-\refe{7}{Pezo, S., Perez, A. y Condor, K. (2026). \emph{Atlas GA. Lima y Estambul}. \href{https://github.com/thsergitox/atlas-ga-lima/tree/1aa36d2a7c3a2942d12d0046bd544b8a15164943}{Código y datos, revisión 1aa36d2}. Véanse \texttt{data/algorithm.py}, las tres trazas, \texttt{docs/DATA.md} y las \href{https://atlas-ga-lima.vercel.app/?caso=lima\#supervivencia-esquemas}{demostraciones de la presentación}.}
-\refe{8}{HeiGIT. \href{https://giscience.github.io/openrouteservice/api-reference/endpoints/directions/}{openrouteservice, Directions Service}. Perfil de automóvil. Trayectos del 12 de noviembre de 2026. © openrouteservice by HeiGIT, \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}. Cartografía y puntos © \href{https://www.openstreetmap.org/copyright}{colaboradores de OpenStreetMap}, ODbL.}
-\kicker{Representación, convergencia y optimización exacta}
-\refe{9}{Goldberg, D. E. y Lingle, R., Jr. (1985). Alleles, loci, and the traveling salesman problem. \emph{Proceedings of the First International Conference on Genetic Algorithms and Their Applications}, 154--159. \href{https://gpbib.cs.ucl.ac.uk/icga/icga1985-ocr.pdf\#page=163}{Esquemas de ordenación, pp.~156--157}.}
-\refe{10}{Goldberg, D. E. (1989). \emph{Genetic Algorithms in Search, Optimization, and Machine Learning}. Addison-Wesley. Elitismo, p.~115. Permutaciones y operadores de reordenamiento, pp.~170--175.}
-\refe{11}{Rudolph, G. (1994). Convergence analysis of canonical genetic algorithms. \emph{IEEE Transactions on Neural Networks}, 5(1), 96--101. \href{https://doi.org/10.1109/72.265964}{doi.org/10.1109/72.265964}.}
-\refe{12}{Dinkelbach, W. (1967). On nonlinear fractional programming. \emph{Management Science}, 13(7), 492--498. \href{https://doi.org/10.1287/mnsc.13.7.492}{doi.org/10.1287/mnsc.13.7.492}.}
-\refe{13}{Held, M. y Karp, R. M. (1962). A dynamic programming approach to sequencing problems. \emph{Journal of the Society for Industrial and Applied Mathematics}, 10(1), 196--210. \href{https://doi.org/10.1137/0110015}{doi.org/10.1137/0110015}.}
-\endgroup
-\appendix
-\newann{A}{Qué comparó el artículo de referencia}
-La contribución de Şehab y Turan combina una función de aptitud que incorpora el presupuesto, un torneo que busca padres diferentes, el cruce COX y una mutación que se intensifica cuando la población pierde diversidad. Para entender los porcentajes del resumen hay que reconstruir cómo agruparon sus escenarios [4, pp.~22--23].
-
-\head{Diseño de los doce escenarios de Estambul}
-Cada fila de la tabla compara el mismo método de selección con dos operadores. El cruce cíclico (CX) identifica ciclos de correspondencia entre posiciones de las dos permutaciones. COX usa el orden del otro padre dentro de cada extremo. El tamaño $N$ de la población y el número $G$ de generaciones cambian juntos entre bloques.
-
-\begin{table}[htbp]
-\centering
-\caption*{Tabla A1. Mejores aptitudes publicadas, reorganizadas a partir de las tablas 6 y 7 de [4].}
-\begin{tabularx}{\linewidth}{@{}c Y r r r r@{}}
-\toprule
-$N=G$ & \textbf{Selección} & \textbf{CX} & $F$ \textbf{con CX} & \textbf{COX} & $F$ \textbf{con COX}\\\midrule
-100 & Aleatoria & S1 & 0,0893 & S4 & 0,1251\\
-100 & Torneo & S2 & 0,0942 & S5 & 0,1238\\
-100 & Torneo modificado & S3 & 0,1195 & S6 & 0,1339\\\midrule
-50 & Aleatoria & S7 & 0,0870 & S10 & 0,1089\\
-50 & Torneo & S8 & 0,0870 & S11 & 0,1139\\
-50 & Torneo modificado & S9 & 0,0959 & S12 & 0,1267\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Con $N=100$, pasar de S2 a S6 da $100(0{,}1339/0{,}0942-1)=42{,}14\%$. Con $N=50$, pasar de S8 a S12 da $45{,}63\%$. El promedio de ambos cambios, calculado antes de redondear, es 43,89\%. Se compara aptitud relativa, una cantidad distinta de la reducción del tiempo o del gasto. Los tiempos de ejecución publicados fueron 19,4983 s en S6 y 7,9080 s en S12. S12 llegó a su mejor valor en la generación 18.
-
-Para examinar el cruce manteniendo el torneo modificado, el contraste pertinente es S3 frente a S6. La diferencia observada es $0{,}0144$. Manteniendo COX, pasar de S5 a S6 añade $0{,}0101$. Bajo selección aleatoria, S4 alcanza una aptitud ligeramente mayor que S5 con torneo convencional. El orden entre métodos cambia según la comparación y la medida elegida.
-
-\head{Qué se puede inferir de la evidencia estadística}
-El artículo informa un análisis de varianza de doce grupos, 900 observaciones y un estadístico de 751,475, con $p<0{,}0001$, seguido de Tukey [4, pp.~30--31]. Las 900 observaciones coinciden con $6(100)+6(50)$ generaciones. El texto no documenta 900 corridas independientes. Si se usan mejores valores sucesivos de una misma trayectoria, el elitismo los hace dependientes. Por ello se mantienen las conclusiones estadísticas en el ámbito del estudio original.
-
-En Burma14 los autores informan 56,60\% de mejora y usan $F=1/D$ [4, p.~32]. Allí desaparecen presupuesto y tiempo. Esa diferencia impide usar el porcentaje de Burma14 para anticipar el ahorro de transporte en Lima.
-\newann{B}{Restricciones, barrios y entropía}
-\head{Qué se exige en cada modelo}
-En las ecuaciones 4 y 5 de [4], cada vértice tiene una entrada y una salida. Junto con la eliminación de subciclos, esa condición describe un circuito. Los archivos \texttt{Fitness.m} y \texttt{TravelCost.m} suman hasta la penúltima posición. La última visita queda libre de retorno. El análisis de Atlas GA sigue ese camino abierto [5, 7].
-
-\begin{table}[htbp]
-\centering
-\caption*{Tabla B1. Contraste entre el problema formulado y los controles que ejecuta el programa.}
-\begin{tabularx}{\linewidth}{@{}L{3.2cm}Y Y@{}}
-\toprule
-\textbf{Condición} & \textbf{Artículo} & \textbf{Implementación de Atlas GA}\\\midrule
-Cobertura & Visitar los lugares elegidos una vez. & Permutación completa y origen protegido.\\
-Presupuesto & Interviene en el ahorro usado en la aptitud. & Se admiten costos sobre $B$ con aptitud negativa.\\
-Barrio completo & Se pide terminar un grupo antes de salir [4, p.~12]. & Sin filtro de contigüidad ni penalización por reingreso.\\
-Preferencias & El turista indica lugares y presupuesto. & Conjuntos predefinidos. El laboratorio permite elegir el inicio.\\
-Horarios y visitas & Se reconocen límites al usar factores de traslado. & Sin ventanas de apertura, aforo ni duración de visita.\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\head{Cómo interpretar los valores publicados}
-La tabla 2 de [4] asigna $A=\{6\}$, $B=\{12\}$, $C=\{4\}$, $D=\{7,8,9,10,11\}$, $E=\{1,2,5\}$ y $F=\{3\}$. Aquí las letras designan barrios. La entropía de Shannon $-\sum_j p_j\log_2 p_j$ calculada con frecuencias de barrio vale siempre 2,2213 bits, pues cualquier orden conserva los tamaños $1,1,1,5,3,1$. Esas frecuencias por sí solas no permiten detectar si se regresa a una zona.
-
-Se pueden reconstruir los valores de la tabla 3 si cada bloque consecutivo de un barrio se trata como una categoría separada. Para longitudes de bloque $\ell_j$, se toma $p_j=\ell_j/12$. La ruta R1, con seis bloques, da 2,2213 bits. En R6, doce bloques de longitud uno dan $\log_2 12=3{,}5850$. Para R11, las longitudes $1,1,3,3,1,1,2$ dan 2,6258. La ecuación 13 deja implícita la separación de bloques. Esta lectura concuerda con los tres valores publicados y debe entenderse como una reconstrucción.
-
-\head{Qué se observó en las rutas}
-Como diagnóstico directo contamos bloques menos zonas distintas. El resultado mide cuántas veces se entra de nuevo en una zona ya visitada. En Estambul la ruta original archivada tiene la secuencia $A\,B\,C\,D\,D\,D\,D\,D\,E\,E\,E\,F$, con cero reingresos. En Lima, las ocho etiquetas geográficas del proyecto generan 14 bloques al inicio, 11 al final y 9 en el óptimo. Esto equivale a seis, tres y un reingreso. Incluso el óptimo admite una vuelta a una zona. Las etiquetas son orientativas y este recuento se hizo después de optimizar.
-\newann{C}{De dos padres a dos hijos válidos}
-\head{El ejemplo de siete destinos}
-Retomamos los padres de la tabla 5 del artículo [4, p.~17]. Los cortes se sitúan después de las posiciones 3 y 5. Las bandas verdes indican el centro de cada padre y de su hijo. Cada fila se lee de izquierda a derecha.
+\paragraph{Ejemplo de siete destinos.}
+Retomamos los padres de la tabla 5 del artículo [4, p.~17]. Los cortes se sitúan después de las posiciones 3 y 5. Las bandas verdes de la figura~\ref{fig:cox} indican el centro de cada padre y de su hijo. Cada fila se lee de izquierda a derecha.
 
 \begin{figure}[htbp]
 \centering
@@ -438,22 +268,81 @@ Retomamos los padres de la tabla 5 del artículo [4, p.~17]. Los cortes se sitú
 \foreach \v [count=\i] in {1,2,7,4,3,5,6}{\node at (\i,-2.5) {\v};}
 \foreach \v [count=\i] in {1,3,5,2,6,7,4}{\node at (\i,-3.5) {\v};}
 \end{tikzpicture}
-\caption*{Figura C1. Reconstrucción de COX, con cortes comunes y dos descendientes complementarios en su papel de receptor y donante de orden.}
+\caption{Reconstrucción de COX, con cortes comunes y dos descendientes complementarios en su papel de receptor y donante de orden.}\label{fig:cox}
 \end{figure}
 
-El extremo izquierdo de $p$ contiene $\{1,7,2\}$. Al leer $q$ y conservar solo esos valores, el orden que aparece es $(1,2,7)$. A la derecha, los valores $\{6,5\}$ aparecen en $q$ como $(5,6)$. El centro $(4,3)$ se mantiene. Para el segundo hijo se lee $p$ buscando primero $\{1,5,3\}$ y luego $\{4,7\}$. Se obtienen $(1,3,5)$ y $(7,4)$ alrededor de $(2,6)$.
+El extremo izquierdo de $p$ contiene $\{1,7,2\}$. Al leer $q$ y conservar solo esos valores, el orden que aparece es $(1,2,7)$. A la derecha, los valores $\{6,5\}$ aparecen en $q$ como $(5,6)$. El centro $(4,3)$ se mantiene y el primer hijo queda $(1,2,7\mid 4,3\mid 5,6)$. Para el segundo hijo se lee $p$ buscando primero $\{1,5,3\}$ y luego $\{4,7\}$. Se obtienen $(1,3,5)$ y $(7,4)$ alrededor de $(2,6)$. El segundo hijo queda $(1,3,5\mid 2,6\mid 7,4)$.
 
-\head{Por qué importa separar los extremos}
+\paragraph{Por qué se reordenan los extremos por separado.}
 Un cruce de un punto que concatene el prefijo $(1,7,2)$ con el sufijo $(2,6,4,7)$ produciría dos copias de 2 y de 7, y perdería 3 y 5. PMX resuelve conflictos por correspondencias entre segmentos. COX evita el conflicto al conservar la pertenencia de cada identificador a su bloque. Esto limita qué posiciones se pueden alcanzar en un solo cruce. En ese cruce, un museo de la izquierda no puede pasar al extremo derecho del mismo hijo.
 
-\head{Un cruce real en Lima}
+Se repiten la selección y el cruce cincuenta veces para obtener cien hijos. Una pareja produce dos descendientes en el mismo cruce.
+
+\subsubsection{Mutación por intercambios adyacentes}
+En cada hijo se genera una matriz de $n\times n$ indicadores independientes. Cada indicador vale uno con probabilidad $\mu$. Se recorren en orden las filas $i=2,\ldots,n-1$. Una fila completa de unos activa el intercambio entre los destinos de las posiciones $i$ e $i+1$. Se protege la primera posición para mantener el origen [4, pp.~20--21] [5]. Si se activa una fila posterior, su intercambio opera sobre la secuencia que dejaron las filas anteriores.
+
+Por ejemplo, si solo se activa la fila 3 en el primer hijo de la etapa anterior, $(1,2,7,4,3,5,6)$ pasa a $(1,2,4,7,3,5,6)$. El cruce combina dos rutas. La mutación modifica un hijo individual y puede alterar una posición que COX había conservado.
+
+\[
+ \Pr(\text{fila activa})=\mu^n,\qquad
+ \Pr(\text{al menos una fila activa})=1-(1-\mu^n)^{n-2}.
+\]
+Para los doce destinos del artículo y $\mu=0{,}9$, la probabilidad de activación de una fila es 28,24\%. La de activar alguna de las diez filas elegibles es 96,38\%. En Lima, con veinte destinos y la misma tasa, las probabilidades son 12,16\% y 90,30\%. Al inicio, con $\mu=0{,}1$, cada fila de Lima se activa con probabilidad $10^{-20}$.
+
+\subsubsection{Evaluación de los descendientes}
+Se vuelven a sumar distancia, tiempo y costo en el orden de cada hijo mutado y se calcula la aptitud con las mismas matrices y el presupuesto de la generación actual. El valor de los padres se puede conservar porque sus secuencias siguen intactas. En el MATLAB de los autores, cada hijo se califica inmediatamente después de mutarlo. En la implementación de Atlas GA se mutan todos los hijos y luego se evalúan antes del reemplazo [5, 7]. En ambos casos, la aptitud que entra a la selección de supervivientes corresponde a la secuencia resultante de la mutación.
+
+\subsubsection{Reemplazo elitista}
+Se reúnen los cien padres y los cien hijos evaluados, se ordenan los doscientos candidatos por aptitud y se conservan los cien mejores [5]. Sus rutas forman $P_{t+1}$. Un progenitor puede sobrevivir aunque no haya sido elegido en ningún torneo. Si una ruta aparece varias veces, cada copia ocupa su propio lugar en la lista.
+
+En un ejemplo reducido, si se conservan tres individuos y las aptitudes de los padres son $0{,}11$, $0{,}09$ y $0{,}08$, mientras que las de los hijos son $0{,}12$, $0{,}085$ y $0{,}07$, sobreviven los individuos con $0{,}12$, $0{,}11$ y $0{,}09$. El torneo anterior eligió progenitores. Este ordenamiento decide quién permanece en la población.
+
+\subsubsection{Registro, criterio de parada y salida}
+En cada generación se registra la mejor aptitud con la secuencia que la obtuvo y sus valores de distancia, tiempo y costo. Si todavía quedan generaciones, $P_{t+1}$ pasa al siguiente torneo. La configuración S6 termina en la generación 100 y devuelve la mejor ruta encontrada [4, tabla 6, 5]. Las cien generaciones producen 10\,000 descendientes. Parte de ese total puede corresponder a secuencias que ya aparecieron.
+
+La última mejora puede ocurrir antes del final. En la tabla 7 del artículo, S6 alcanza su mejor valor en la generación 7 y la corrida continúa hasta completar las cien previstas. La sección~\ref{sec:convergencia} explica por qué el mejor valor se conserva y bajo qué condiciones puede mejorar.
+
+\subsection{Ejemplo verificable en Lima}
+\label{sec:ejemplo}
+
+\head{Qué decisiones se pueden rastrear}
+Al preparar la demostración, el programa guarda el primer torneo y el primer cruce en que ambos hijos cambian. En el registro de Lima, los padres de esos dos ejemplos coinciden. Las cien rutas iniciales son distintas. El torneo toma veinte de ellas. Los dos mejores candidatos de la muestra tienen aptitudes $-0{,}005819$ y $-0{,}006348$. El mejor individuo de toda la población, con $-0{,}001590$, quedó fuera de esa muestra. El torneo permite así que otras rutas participen en la reproducción.
+
+\begin{table}[htbp]
+\centering
+\caption{Padres e hijos almacenados en Lima [7]. Con los cortes $(14,15)$, la posición 15 es la única del centro.}
+{\small
+\begin{tabularx}{\linewidth}{@{}L{1.9cm}Y@{}}
+\toprule
+\textbf{Individuo} & \textbf{Secuencia, con la posición 15 destacada}\\\midrule
+Padre $p$ & $1,19,16,15,10,8,4,7,2,3,14,11,20,17,\mathbf{18},12,5,6,13,9$\\
+Padre $q$ & $1,11,13,16,9,19,20,4,18,17,14,15,6,3,\mathbf{7},5,10,8,12,2$\\
+Hijo $h_1$ & $1,11,16,19,20,4,17,14,15,3,7,10,8,2,\mathbf{18},13,9,6,5,12$\\
+Hijo $h_2$ & $1,19,16,15,4,3,14,11,20,17,18,6,13,9,\mathbf{7},10,8,2,12,5$\\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\head{Aptitud antes de mutar}
 El ejemplo almacenado en \texttt{run.crossover} utiliza $a=14$ y $b=15$. Solo la posición 15 queda en el centro. El primer hijo conserva allí el destino 18. El segundo conserva el 7. Al volver a evaluar las rutas antes de mutar se obtiene
 \[
  F(p)=-0{,}005819,\quad F(q)=-0{,}006348,\qquad
  F(h_1)=-0{,}010629,\quad F(h_2)=-0{,}011996.
 \]
 Ambos hijos empeoraron respecto de sus padres. En el ejemplo publicado de siete destinos, el primer hijo mejoró a ambos padres y el segundo quedó por debajo de los dos [4, tabla 5]. La razón es que copiar un tramo conserva sus arcos internos, mientras que las conexiones con los extremos pueden encarecer el itinerario completo. El reemplazo posterior permite probar estas alternativas sin perder el mejor valor alcanzado.
-\newann{D}{Supervivencia de un esquema bajo COX}
+
+\head{Una operación de mutación verificable}
+Para ilustrar la mutación, \texttt{python/run\_lima.py} toma $h_1$ y hace una demostración independiente con $\mu=0{,}9$. La fila 18 contiene veinte indicadores activos. El sufijo $(13,9,6,5,12)$ pasa a $(13,9,5,6,12)$. Las conexiones que se retiran son $9\to6$, $6\to5$ y $5\to12$. En su lugar aparecen $9\to5$, $5\to6$ y $6\to12$. Las demás contribuciones permanecen iguales.
+
+El recorrido baja de 136,0594 a 134,2864 km y de 224,94 a 222,33 minutos. Su costo pasa de S/ 417,23 a S/ 412,80. La puntuación mejora de $-0{,}010629$ a $-0{,}009928$, todavía inferior al mejor padre del torneo. Este ejemplo se almacena por separado del historial. La corrida empezó con $\mu=0{,}1$ y activó el rescate en la generación 10.
+
+\subsection{Validez de las rutas y supervivencia de esquemas}
+\label{sec:supervivencia}
+
+\head{Por qué los operadores preservan la representación}
+
+Fijados los cortes, el padre divide sus destinos en tres conjuntos disjuntos. COX permuta el izquierdo y el derecho dentro de sus propios límites, y copia el central. La unión sigue siendo $V$ y cada identificador aparece una sola vez. Como ambos padres empiezan en $s$, este ocupa el primer lugar al ordenar el extremo izquierdo. La mutación solo intercambia posiciones posteriores. Por inducción, una población inicial válida produce rutas válidas en todas las generaciones, incluido el rescate.
+
 \head{La pregunta original de Goldberg y Lingle}
 En PMX se elige un segmento en cada ruta y se emparejan los valores que ocupan posiciones correspondientes. Por ejemplo, si las secciones son $(4,3)$ y $(2,6)$, las correspondencias son $4\leftrightarrow2$ y $3\leftrightarrow6$. Se usan para resolver repeticiones al incorporar la sección de la pareja [4, tabla 5]. El trabajo de 1985 [9] estudia qué ocurre con los esquemas de ordenación durante este proceso. En PMX, los autores distinguen tres ubicaciones del esquema respecto del segmento de mapeo. Lo llaman $W$ si queda dentro, $O$ si queda fuera y $C$ si resulta cortado. Para el evento de supervivencia $S$, la probabilidad total se escribe como
 \[
@@ -478,7 +367,7 @@ Para cada $a$ desde 2 hasta $\min(u-1,n-2)$, los valores posibles favorables de 
  \frac{n-v}{n-3}\sum_{i=2}^{\min(u-1,n-2)}\frac{1}{n-1-i}.}
 \]
 Si $u=2$ la suma está vacía. Si $v=n$ no hay segundo corte que cubra el extremo. Una cota cero deja abierta la supervivencia por reordenamiento. Si solo se exige el origen común, el esquema se cumple con probabilidad uno por construcción.
-\newann{E}{De la cota a la mejora de la población}
+
 \head{Qué representa el 21,76\%}
 En el primer padre archivado del cruce de Lima, la posición 7 contiene el destino 4 y la posición 9 contiene el 2. El esquema exige ambos valores y deja libre la posición 8. El bloque $(4,7,2)$ de ese padre ilustra una manera de cumplirlo. Cuando los cortes son $(6,9)$, el hijo copia las tres posiciones. Los demás cortes favorables se cuentan de la misma forma.
 \[
@@ -495,13 +384,33 @@ Un intercambio iniciado en la posición $i$ modifica $i$ e $i+1$. Para proteger 
 \]
 Para $\mu=0{,}9$ el lado derecho es 0,12958. Las demás filas pueden actuar. Esta cota aún se refiere a un hijo determinado de dos padres dados. Para contar copias en la próxima población también se necesita saber qué padres entraron en torneos y cuántos descendientes superaron el umbral del reemplazo.
 
-\head{Qué favorece el torneo y qué retiene el reemplazo}
+\head{Agrupación inicial y transmisión por cruce}
+
+Para tres museos específicos, por ejemplo 4, 7 y 2, hay $\binom{19}{3}=969$ conjuntos de posiciones posibles en la cola libre de Lima. Si las permutaciones iniciales son uniformes, los tres museos pueden quedar consecutivos en cualquiera de 17 ventanas, en cualquier orden. La probabilidad es $17/969\simeq1{,}75\%$.
+
+En cambio, el 21,76\% de la sección~\ref{sec:supervivencia} parte de un padre que ya coloca dos destinos en posiciones determinadas. La primera cifra describe cómo puede aparecer una agrupación al inicializar. La segunda cuantifica cómo se puede transmitir información existente. Para medir si esa transmisión ayuda a mejorar una ruta, hay que volver a evaluar sus arcos.
+
+\subsection{Convergencia del mejor fitness}
+\label{sec:convergencia}
+
+Sea $b_t$ la mejor aptitud de los padres y $y_t$ la mejor de los hijos después de mutar. El reemplazo conserva el máximo de los dos grupos. Si los datos y el presupuesto permanecen fijos,
+\[
+ b_{t+1}=\max\{b_t,y_t\}\ge b_t,\qquad
+ b_{t+1}-b_t=\max\{0,y_t-b_t\}.
+\]
+El conjunto $\{F(r):r\in\Om\}$ es finito. Cada mejora estricta consume un nivel disponible superior y ningún descenso puede recuperarlo. En una ejecución indefinida solo puede haber un número finito de aumentos estrictos. Después del último, el mejor valor permanece constante. Como máximo ocurren $|\{F(r):r\in\Om\}|-1$ mejoras estrictas. La demostración deja abierto cuál será el nivel final y cuándo llegará la última mejora.
+
+\head{Efectos del torneo y del reemplazo sobre la aptitud}
+
 En una muestra aleatoria simple de veinte individuos, la aptitud máxima es al menos la media muestral. La esperanza de esa media coincide con la media poblacional. Así, la aptitud esperada del primer progenitor es al menos la media de la población. Si hay un único individuo con la máxima puntuación, la probabilidad de que aparezca en un torneo es $20/100$. La elección del segundo padre depende además de la identidad de las rutas.
 
 Escribamos $f_{t,1}\ge\cdots\ge f_{t,100}$ para las aptitudes ordenadas. Entre los doscientos candidatos hay al menos $k$ padres con valor mayor o igual que $f_{t,k}$. Al retener los cien mejores, $f_{t+1,k}\ge f_{t,k}$ para cada $k$. Sumando y dividiendo entre cien se obtiene la monotonía de la media. Esto no exige que cada hijo supere a su padre.
 
-Para una historia de ejecución $\mathcal H_t$, sea $g>0$ una ganancia posible. Si la probabilidad condicional de generar al menos un hijo con aptitud $b_t+g$ o mayor es $p>0$, entonces $\ex[b_{t+1}-b_t\mid\mathcal H_t]\ge pg$. Basta multiplicar la ganancia mínima del evento por su probabilidad, pues fuera del evento la ganancia es no negativa. El anexo F explica por qué a veces falta esa oportunidad.
-\newann{F}{Por qué una meseta puede ser subóptima}
+Para una historia de ejecución $\mathcal H_t$, sea $g>0$ una ganancia posible. Si la probabilidad condicional de generar al menos un hijo con aptitud $b_t+g$ o mayor es $p>0$, entonces $\ex[b_{t+1}-b_t\mid\mathcal H_t]\ge pg$. Basta multiplicar la ganancia mínima del evento por su probabilidad, pues fuera del evento la ganancia es no negativa. La sección~\ref{sec:limites} muestra un caso en que esa oportunidad desaparece.
+
+\subsection{Alcance de la garantía de convergencia}
+\label{sec:limites}
+
 \head{Un contraejemplo con cinco destinos}
 Consideremos una instancia sintética con inicio 1 y cien copias de $x=(1,2,3,4,5)$. Para cualquier arco entre destinos distintos el costo es una unidad y el presupuesto es diez. Utilizamos la misma matriz para distancia y tiempo, con las unidades correspondientes.
 \[
@@ -525,14 +434,17 @@ Cada hijo resultante es una copia de $x$ o tiene menor aptitud. Los cien padres 
 
 \head{Qué condición adicional permitiría una garantía global}
 Si, dada cualquier historia sin óptimo, la probabilidad de generarlo en la próxima generación fuera al menos $\varepsilon>0$, el tiempo $\tau$ hasta encontrarlo cumpliría $\pr(\tau>t+1)\le(1-\varepsilon)\pr(\tau>t)$. Al iterar, $\pr(\tau>t)\le(1-\varepsilon)^t\to0$. El elitismo conservaría el resultado [11]. Una variante que añadiera una ruta uniforme independiente por generación permitiría tomar $\varepsilon=1/(n-1)!$. Para Lima la cota es demasiado pequeña para garantizar el éxito en cien generaciones.
-\newann{G}{Cómo se certificó el mejor valor posible}
+
+\subsection{Método de certificación del óptimo}
+\label{sec:optimo}
+
 \head{De un cociente a una suma de arcos}
 Una ruta admisible proporciona una cota inferior del máximo. Para probar que es óptima también hay que excluir una ruta superior. Adaptamos el criterio de programación fraccional de Dinkelbach [12] a los caminos con inicio fijo. Para una ruta candidata $r^*$, sea $\lambda=F(r^*)$ y sea $a_{ij}=d_{ij}/d_{\max}+t_{ij}/t_{\max}$. En las instancias estudiadas $A(r)>0$. Incluso en la matriz histórica con un tiempo nulo fuera de la diagonal, los once tramos de una ruta no pueden tener todos tiempo cero. Por tanto,
 \[
  F(r)\le\lambda\quad\Longleftrightarrow\quad
  C(r)+B\lambda A(r)\ge B.
 \]
-Por tanto, basta minimizar la suma de pesos $w_{ij}=c_{ij}+B\lambda a_{ij}$ sobre todas las rutas. Si ese mínimo coincide con $B$, la candidata alcanza el máximo. Si resulta menor, el recorrido que lo obtiene mejora la candidata y permite actualizar $\lambda$. Así se puede buscar el óptimo. Para verificar las tres rutas de referencia bastó comprobar la igualdad final.
+Basta minimizar la suma de pesos $w_{ij}=c_{ij}+B\lambda a_{ij}$ sobre todas las rutas. Si ese mínimo coincide con $B$, la candidata alcanza el máximo. Si resulta menor, el recorrido que lo obtiene mejora la candidata y permite actualizar $\lambda$. Así se puede buscar el óptimo. Para verificar las tres rutas de referencia bastó comprobar la igualdad final.
 
 \head{Programación dinámica para un camino abierto}
 Sea $U=V\setminus\{s\}$ y $K(S,j)$ el menor peso de un camino que parte de $s$, visita exactamente los destinos de $S\subseteq U$ y termina en $j\in S$. Separar la última arista da la recurrencia de Held y Karp [13] adaptada al extremo libre:
@@ -550,8 +462,149 @@ Expresamos las distancias en diezmilésimas de km, los tiempos en décimas de se
 \]
 Si $C'^*$ es el gasto entero de la candidata, el peso equivalente es $W_{ij}=c'_{ij}L^*+(B'-C'^*)L_{ij}$. Multiplicar la desigualdad inicial por los denominadores positivos muestra que basta comparar el mínimo con $B'L^*$.
 
+\subsection{Justificación de la solución}
+\label{sec:justificacion}
+
+La permutación representa de forma directa un orden de visita y garantiza cobertura al combinarse con COX e intercambios adyacentes. Esto evita reparar destinos repetidos o faltantes. El torneo modificado favorece a los individuos de mayor aptitud y busca una segunda ruta diferente cuando la muestra contiene copias. COX mantiene un tramo del progenitor y usa la otra secuencia para reorganizar los extremos. Esta combinación permite explorar cambios sin perder la validez del itinerario.
+
+El reemplazo elitista conserva el mejor puntaje bajo una función fija. Su eficacia práctica se evalúa en la sección~\ref{sec:resultados} frente a la población inicial, una regla de vecino más cercano y el máximo certificado de cada instancia. Estas comparaciones miden, respectivamente, el avance de la búsqueda, su valor frente a una alternativa sencilla y la distancia que queda respecto del óptimo.
+
+\FloatBarrier
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{Criterio de evaluación y reproducción}
+\label{sec:reproduccion}
+
+Una mejora frente al mejor individuo inicial permite contestar si la búsqueda aportó valor. Superar una regla sencilla permite evaluar si compensa ejecutar el algoritmo. La comparación con el óptimo mide cuánto margen queda. Para que el contraste sea interpretable se mantiene el mismo origen y se puntúa cada alternativa con las mismas matrices y el mismo presupuesto dentro de cada instancia.
+
+\head{Datos y versiones}
+La referencia computacional es la revisión \texttt{1aa36d2} de Atlas GA [7]. El artículo aporta los resultados publicados, el repositorio MATLAB [5] permite interpretar los operadores y la adaptación a Python [6] proporciona la base del ejecutable. Los archivos de las tres instancias contienen tanto las matrices como la población inicial y el historial. La verificación usó los registros de la revisión indicada.
+
+\begin{table}[htbp]
+\centering
+\caption{Rutas relativas al repositorio de Atlas GA, salvo el archivo de réplicas adjunto.}
+\begin{tabularx}{\linewidth}{@{}L{5.8cm}Y@{}}
+\toprule
+\textbf{Archivo o sección} & \textbf{Contenido que permite verificar}\\\midrule
+\texttt{data/paper/experiment.json} & Doce museos, matrices originales, presupuesto y corrida de Estambul.\\
+\texttt{data/istanbul/experiment.json} & Misma selección de destinos, distancias y tiempos viales, costos históricos.\\
+\texttt{data/experiment.json} & Veinte museos, matrices de Lima, primera pareja de ejemplo y cien generaciones.\\
+\texttt{data/routes.geojson} y \texttt{data/museums.json} & Polilíneas dirigidas, nombres, zonas y coordenadas usadas en la sección~\ref{sec:rutas}.\\
+\texttt{data/algorithm.py} & Funciones de evaluación, torneo, cruce, mutación y reemplazo.\\
+\texttt{replicas.csv} & Resultados adicionales, generación de la última mejora, primer rescate y ruta final.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\head{Comprobación numérica de la ruta limeña}
+El primer arco, del museo 1 al 4, aporta 0,9881 km y 2,1717 minutos. Su costo es $\max(8,4+2{,}5\cdot0{,}9881)=8$ soles. Sumando los diecinueve arcos de la ruta genética de la sección~\ref{sec:rutas} se obtienen $D=74{,}9886$, $T\simeq139{,}00667$ y $C=273{,}1685$. Los máximos de distancia y tiempo corresponden a arcos individuales de la matriz completa.
+\[
+ F=\frac{1-273{,}1685/360}
+ {74{,}9886/18{,}9062+139{,}00667/28{,}98667}\simeq0{,}02752816.
+\]
+Los 303 registros de las tres trazas satisfacen la cobertura, el origen, la evaluación y la monotonía. Para el control de optimalidad se aplicó la recurrencia de la sección~\ref{sec:optimo} a las candidatas de la sección~\ref{sec:rutas} y a la ruta común de Estambul de la sección~\ref{sec:replicas}.
+
+\head{Cómo interpretar una nueva ejecución}
+El comando \texttt{python3 data/algorithm.py data/experiment.json} usa la población de Lima guardada. En el laboratorio web se genera una población nueva al iniciar el cálculo. Las réplicas del informe emplearon el primer procedimiento, con las poblaciones de cada caso y sin semilla fija. Para repetir el análisis de las cifras publicadas se conservan las salidas individuales. En el CSV, \texttt{paper}, \texttt{istanbul} y \texttt{lima} identifican las tres instancias en el orden de la tabla~\ref{tab:instancias}. Una celda vacía en \texttt{inicio\_rescate} indica que la tasa permaneció en 0,1 durante las cien generaciones.
+
+\subsection{Resultados de Şehab y Turan}
+\label{sec:paper-original}
+
+La contribución de Şehab y Turan combina una función de aptitud que incorpora el presupuesto, un torneo que busca padres diferentes, el cruce COX y una mutación que se intensifica cuando la población pierde diversidad. Para entender los porcentajes del resumen hay que reconstruir cómo agruparon sus escenarios [4, pp.~22--23].
+
+\head{Diseño de los doce escenarios de Estambul}
+Cada fila de la tabla compara el mismo método de selección con dos operadores. El cruce cíclico (CX) identifica ciclos de correspondencia entre posiciones de las dos permutaciones. COX usa el orden del otro padre dentro de cada extremo. El tamaño $N$ de la población y el número $G$ de generaciones cambian juntos entre bloques.
+
+\begin{table}[htbp]
+\centering
+\caption{Mejores aptitudes publicadas, reorganizadas a partir de las tablas 6 y 7 de [4].}
+\begin{tabularx}{\linewidth}{@{}c Y r r r r@{}}
+\toprule
+$N=G$ & \textbf{Selección} & \textbf{CX} & $F$ \textbf{con CX} & \textbf{COX} & $F$ \textbf{con COX}\\\midrule
+100 & Aleatoria & S1 & 0,0893 & S4 & 0,1251\\
+100 & Torneo & S2 & 0,0942 & S5 & 0,1238\\
+100 & Torneo modificado & S3 & 0,1195 & S6 & 0,1339\\\midrule
+50 & Aleatoria & S7 & 0,0870 & S10 & 0,1089\\
+50 & Torneo & S8 & 0,0870 & S11 & 0,1139\\
+50 & Torneo modificado & S9 & 0,0959 & S12 & 0,1267\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Con $N=100$, pasar de S2 a S6 da $100(0{,}1339/0{,}0942-1)=42{,}14\%$. Con $N=50$, pasar de S8 a S12 da $45{,}63\%$. El promedio de ambos cambios, calculado antes de redondear, es 43,89\%. Se compara aptitud relativa, una cantidad distinta de la reducción del tiempo o del gasto. Los tiempos de ejecución publicados fueron 19,4983 s en S6 y 7,9080 s en S12. S12 llegó a su mejor valor en la generación 18.
+
+Para examinar el cruce manteniendo el torneo modificado, el contraste pertinente es S3 frente a S6. La diferencia observada es $0{,}0144$. Manteniendo COX, pasar de S5 a S6 añade $0{,}0101$. Bajo selección aleatoria, S4 alcanza una aptitud ligeramente mayor que S5 con torneo convencional. El orden entre métodos cambia según la comparación y la medida elegida.
+
+\head{Qué se puede inferir de la evidencia estadística}
+El artículo informa un análisis de varianza de doce grupos, 900 observaciones y un estadístico de 751,475, con $p<0{,}0001$, seguido de Tukey [4, pp.~30--31]. Las 900 observaciones coinciden con $6(100)+6(50)$ generaciones. El texto no documenta 900 corridas independientes. Si se usan mejores valores sucesivos de una misma trayectoria, el elitismo los hace dependientes. Por ello se mantienen las conclusiones estadísticas en el ámbito del estudio original.
+
+En Burma14 los autores informan 56,60\% de mejora y usan $F=1/D$ [4, p.~32]. Allí desaparecen presupuesto y tiempo. Esa diferencia impide usar el porcentaje de Burma14 para anticipar el ahorro de transporte en Lima.
+
+\subsection{Corridas archivadas de Atlas GA}
+\label{sec:archivadas}
+
+Recalculamos las métricas de los 101 estados por instancia, desde la mejor ruta inicial hasta la generación 100. La columna $F^*$ contiene el máximo certificado en cada caso. La brecha se define como $100(F^*-F_{\rm final})/F^*$ y se calcula antes de redondear.
+
+\begin{table}[htbp]
+\centering
+\caption{Una corrida guardada por instancia. En Estambul original, el máximo exacto redondea al valor publicado para S6. La corrida propia terminó por debajo de él.}
+\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\toprule
+\textbf{Instancia} & $F_0$ & $F_{\rm final}$ & $F^*$ & \textbf{Brecha} & \textbf{Última mejora}\\\midrule
+Estambul original & 0,07266 & 0,12885 & 0,13388 & 3,76\% & 10\\
+Estambul vial & 0,07921 & 0,14587 & 0,14587 & 0,00\% & 4\\
+Lima vial & $-0{,}00159$ & 0,02753 & 0,05042 & 45,41\% & 63\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.136cm,y=.0355cm,font=\sffamily\footnotesize]
+\foreach \v in {0,25,50,75,100}{\draw[grid] (0,\v)--(100,\v);\node[left,text=muted] at (0,\v){\v};}
+\foreach \v in {0,20,40,60,80,100}{\node[below,text=muted] at (\v,-5){\v};}
+\draw[ink,thick,densely dashed] (0,54.27677) -| (1,70.83297) -| (2,88.75603) -| (3,93.02351) -| (4,94.85864) -| (5,95.82717) -| (10,96.24155) -| (100,96.24155);
+\draw[teal,line width=1.2pt] (0,54.30353) -| (1,67.83374) -| (2,79.48834) -| (3,86.03889) -| (4,100.00000) -| (100,100.00000);
+\draw[gold,line width=1.2pt] (0,-3.15349) -| (1,13.99748) -| (2,17.21779) -| (3,28.77145) -| (4,39.50574) -| (5,43.65550) -| (6,45.94937) -| (10,47.20532) -| (11,48.11346) -| (12,48.74282) -| (13,49.81056) -| (14,50.46414) -| (15,51.84859) -| (16,52.88051) -| (17,54.31099) -| (63,54.59487) -| (100,54.59487);
+\node[above right,teal] at (21,100){Estambul vial};
+\node[below right,ink] at (53,96){Estambul original};
+\node[below right,gold] at (66,54){Lima vial};
+\node[above left,text=muted] at (0,100){\%};
+\node[below,text=muted] at (50,-18){Generación};
+\end{tikzpicture}
+\caption{Mejor aptitud como porcentaje del óptimo propio, $100b_t/F^*$. El valor de Lima empieza ligeramente por debajo de cero. Fuente de las trazas [7].}
+\end{figure}
+
+Con las matrices originales de Estambul, la ruta final archivada necesitó 87 km, 149 minutos y 854 TL. Es la secuencia R1 de la tabla 3 de [4], donde figura con 0,1286. El recálculo con los archivos disponibles da 0,128845. Conservamos ambos valores porque el redondeo a cuatro decimales por sí solo no explica la diferencia.
+
+En Lima ninguna de las cien rutas iniciales cumplía el presupuesto. En la primera generación la mejor costó S/ 330,50. Entre las generaciones 17 y 62 la curva permaneció en 0,027385. La mejora de la generación 63 llevó la aptitud a 0,027528. Detenerse tras veinte generaciones sin avance habría omitido esa mejora. En Estambul, dos mesetas visualmente parecidas corresponden a situaciones distintas. Solo la corrida vial igualó el máximo.
+
 \fact{La diferencia entera $\min_r\sum_{(i,j)\in r}W_{ij}-B'L^*$ fue exactamente cero en las tres instancias. El certificado se refiere a esas matrices, ese origen y esa función, con independencia de los sorteos del algoritmo.}
-\newann{H}{El recorrido de Lima sobre la red vial}
+
+\subsection{Comparación con el vecino más cercano en Lima}
+\label{sec:vecino}
+
+Frente a la mejor ruta inicial, la corrida archivada redujo 41,10 km (35,41\%), 49,96 minutos (26,44\%) y S/ 94,08 (25,62\%). Como la aptitud inicial era negativa, el cambio se expresa en puntos de aptitud, $+0{,}029118$. Para contrastar esta mejora, construimos una ruta que parte del mismo museo y elige siempre el destino pendiente más cercano por distancia vial. En caso de empate se elige el menor identificador.
+
+\begin{table}[htbp]
+\centering
+\caption{Todas las rutas se evalúan con las mismas matrices y S/ 360. El tiempo comprende solo traslados en automóvil.}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Ruta de Lima} & \textbf{km} & \textbf{min} & \textbf{S/} & \textbf{Aptitud}\\\midrule
+Mejor de la población inicial & 116,09 & 188,96 & 367,25 & $-0{,}001590$\\
+Genética archivada & 74,99 & 139,01 & 273,17 & 0,027528\\
+Vecino más cercano & 61,03 & 121,51 & 241,53 & 0,044351\\
+Mejor de 30 réplicas adicionales & 61,84 & 117,55 & 241,37 & 0,044976\\
+Óptimo de la función & 58,57 & 114,37 & 232,14 & 0,050423\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Comparación de los recorridos y reingresos}
+\label{sec:rutas}
+
 \begin{figure}[htbp]
 \centering
 \begin{minipage}[t]{.485\linewidth}\centering
@@ -666,7 +719,7 @@ Si $C'^*$ es el gasto entero de la candidata, el peso equivalente es $W_{ij}=c'_
 
 {\small 58,57 km \quad 114,37 min \quad S/ 232,14}
 \end{minipage}
-\caption*{Figura H1. Geometrías viales simplificadas a la misma escala, con el norte arriba. Los números identifican museos. Los puntos indican las ubicaciones de referencia. Trazados derivados de openrouteservice y OpenStreetMap [7, 8], CC BY-SA 4.0.}
+\caption{Geometrías viales simplificadas a la misma escala, con el norte arriba. Los números identifican museos. Los puntos indican las ubicaciones de referencia. Trazados derivados de openrouteservice y OpenStreetMap [7, 8], CC BY-SA 4.0.}
 \end{figure}
 
 La ruta genética llega al sur, visita los museos 8, 9 y 10 de Barranco y vuelve hacia el este para alcanzar el 12. La ruta de referencia deja Barranco para el final. La diferencia total es de 16,42 km, 24,64 minutos y S/ 41,02. Esas cantidades miden el cambio de la secuencia completa. Atribuir todo el ahorro a una sola conexión exigiría mantener las demás constantes.
@@ -679,7 +732,7 @@ La ruta genética llega al sur, visita los museos 8, 9 y 10 de Barranco y vuelve
 \par
 \begin{table}[htbp]
 \centering
-\caption*{Tabla H1. Nombres abreviados del inventario geográfico [7]. La inclusión de un lugar en el conjunto de datos no acredita su disponibilidad para una fecha de visita.}
+\caption{Nombres abreviados del inventario geográfico [7]. La inclusión de un lugar en el conjunto de datos no acredita su disponibilidad para una fecha de visita.}
 {\small\begin{tabularx}{\linewidth}{@{}r Y r Y@{}}
 \toprule
 \textbf{ID} & \textbf{Museo o sede} & \textbf{ID} & \textbf{Museo o sede}\\\midrule
@@ -696,7 +749,31 @@ La ruta genética llega al sur, visita los museos 8, 9 y 10 de Barranco y vuelve
 \bottomrule
 \end{tabularx}}
 \end{table}
-\newann{I}{Variabilidad y comparación de las rutas}
+
+\head{Reingresos por barrio}
+
+Como diagnóstico directo contamos bloques menos zonas distintas. El resultado mide cuántas veces se entra de nuevo en una zona ya visitada. En Estambul la ruta original archivada tiene la secuencia $A\,B\,C\,D\,D\,D\,D\,D\,E\,E\,E\,F$, con cero reingresos. En Lima, las ocho etiquetas geográficas del proyecto generan 14 bloques al inicio, 11 al final y 9 en el óptimo. Esto equivale a seis, tres y un reingreso. Incluso el óptimo admite una vuelta a una zona. Las etiquetas son orientativas y este recuento se hizo después de optimizar.
+
+\subsection{Variabilidad de las 90 ejecuciones adicionales}
+\label{sec:replicas}
+
+Ejecutamos treinta réplicas por instancia con las mismas cien rutas iniciales de cada archivo. Variaron los sorteos del torneo, los cortes y la mutación. Las tres corridas archivadas quedan fuera de esta muestra. La referencia del vecino obtuvo 0,097076 en Estambul original y 0,117335 en Estambul vial.
+
+\begin{table}[htbp]
+\centering
+\caption{Frecuencias observadas con poblaciones iniciales fijas. Las rutas y los valores individuales acompañan el informe.}
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Instancia} & \textbf{Mediana de $F$} & \textbf{Brecha mediana} & \textbf{Superó al vecino} & \textbf{Óptimos}\\\midrule
+Estambul original & 0,132994 & 0,66\% & 30/30 & 1/30\\
+Estambul vial & 0,141680 & 2,87\% & 30/30 & 12/30\\
+Lima vial & 0,032401 & 35,74\% & 2/30 & 0/30\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+En Lima, la mejor réplica recorrió 0,81 km más que el vecino más cercano y tardó 3,96 minutos menos. Esa compensación y un costo algo menor bastaron para ganar en aptitud. Ocurrió pocas veces. En Estambul las sesenta réplicas superaron la referencia local. Las ciudades difieren en tamaño, geometría y costos, por lo que el contraste no identifica por sí solo la causa de esa diferencia.
+
 \head{Dispersión de las noventa corridas adicionales}
 Para cada instancia ordenamos sus treinta valores finales de menor a mayor. Cada punto muestra el porcentaje del máximo certificado en esa misma instancia. El orden horizontal indica rango de desempeño. Las tres series usan cien generaciones por ejecución.
 
@@ -803,12 +880,12 @@ Para cada instancia ordenamos sus treinta valores finales de menor a mayor. Cada
 \node[anchor=west,gold] at (22,109){$\bullet$ \textbf{Lima vial}};
 \node[below,muted] at (15.5,31){Posición de la corrida dentro de su instancia};
 \end{tikzpicture}
-\caption*{Figura I1. Aptitud final relativa. El vecino más cercano de Lima alcanza 87,96\% de su óptimo. Solo dos réplicas limeñas superan esa línea.}
+\caption{Aptitud final relativa. El vecino más cercano de Lima alcanza 87,96\% de su óptimo. Solo dos réplicas limeñas superan esa línea.}
 \end{figure}
 
 \begin{table}[htbp]
 \centering
-\caption*{Tabla I1. Aptitudes finales. La desviación típica muestral usa divisor 29. La escala cambia entre instancias.}
+\caption{Aptitudes finales. La desviación típica muestral usa divisor 29. La escala cambia entre instancias.}
 \begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
 \toprule
 \textbf{Instancia} & \textbf{Mínimo} & \textbf{Media} & \textbf{Desv. típica} & \textbf{Máximo}\\\midrule
@@ -830,64 +907,35 @@ En Estambul, las dos secuencias relevantes fueron
  \end{aligned}
 \]
 Evaluadas las dos con datos viales, la primera requiere 83,34 km y 111,94 minutos y la segunda 81,98 km y 108,51 minutos. Esta comparación mantiene fijos los pesos y permite atribuir la diferencia al orden.
-\newann{J}{Reproducción y control de los resultados}
-\head{Datos y versiones}
-La referencia computacional es la revisión \texttt{1aa36d2} de Atlas GA [7]. El artículo aporta los resultados publicados, el repositorio MATLAB [5] permite interpretar los operadores y la adaptación a Python [6] proporciona la base del ejecutable. Los archivos de las tres instancias contienen tanto las matrices como la población inicial y el historial. La verificación usó los registros de la revisión indicada.
 
-\begin{table}[htbp]
-\centering
-\caption*{Tabla J1. Rutas relativas al repositorio de Atlas GA, salvo el archivo de réplicas adjunto.}
-\begin{tabularx}{\linewidth}{@{}L{5.8cm}Y@{}}
-\toprule
-\textbf{Archivo o sección} & \textbf{Contenido que permite verificar}\\\midrule
-\texttt{data/paper/experiment.json} & Doce museos, matrices originales, presupuesto y corrida de Estambul.\\
-\texttt{data/istanbul/experiment.json} & Misma selección de destinos, distancias y tiempos viales, costos históricos.\\
-\texttt{data/experiment.json} & Veinte museos, matrices de Lima, primera pareja de ejemplo y cien generaciones.\\
-\texttt{data/routes.geojson} y \texttt{data/museums.json} & Polilíneas dirigidas, nombres, zonas y coordenadas usadas en el anexo H.\\
-\texttt{data/algorithm.py} & Funciones de evaluación, torneo, cruce, mutación y reemplazo.\\
-\texttt{replicas.csv} & Resultados adicionales, generación de la última mejora, primer rescate y ruta final.\\
-\bottomrule
-\end{tabularx}
-\end{table}
+\FloatBarrier
+\section{Conclusiones}
+\label{sec:conclusiones}
 
-\head{Comprobación numérica de la ruta limeña}
-El primer arco, del museo 1 al 4, aporta 0,9881 km y 2,1717 minutos. Su costo es $\max(8,4+2{,}5\cdot0{,}9881)=8$ soles. Sumando los diecinueve arcos de la ruta genética del anexo H se obtienen $D=74{,}9886$, $T\simeq139{,}00667$ y $C=273{,}1685$. Los máximos de distancia y tiempo corresponden a arcos individuales de la matriz completa.
-\[
- F=\frac{1-273{,}1685/360}
- {74{,}9886/18{,}9062+139{,}00667/28{,}98667}\simeq0{,}02752816.
-\]
-Los 303 registros de las tres trazas satisfacen la cobertura, el origen, la evaluación y la monotonía. Para el control de optimalidad se aplicó la recurrencia del anexo G a las candidatas del anexo H y a la ruta común de Estambul del anexo I.
+La permutación con origen fijo representa el orden de visita y permite que cada descendiente conserve los destinos requeridos. COX conserva un centro reconocible y el elitismo protege la mejor puntuación. La prueba y las corridas coinciden en un límite importante. Una población puede dejar de mejorar lejos del óptimo.
 
-\head{Cómo interpretar una nueva ejecución}
-El comando \texttt{python3 data/algorithm.py data/experiment.json} usa la población de Lima guardada. En el laboratorio web se genera una población nueva al iniciar el cálculo. Las réplicas del informe emplearon el primer procedimiento, con las poblaciones de cada caso y sin semilla fija. Para repetir el análisis de las cifras publicadas se conservan las salidas individuales. En el CSV, \texttt{paper}, \texttt{istanbul} y \texttt{lima} identifican las tres instancias en el orden de la tabla 2. Una celda vacía en \texttt{inicio\_rescate} indica que la tasa permaneció en 0,1 durante las cien generaciones.
+En Lima el algoritmo sí redujo los desplazamientos respecto del punto de partida. Para elegir una ruta entre los métodos ensayados conviene comparar siempre la solución con el vecino más cercano. La siguiente evaluación debería variar la población inicial y aislar el cambio de operador. Una agenda turística requeriría además duración de visitas, horarios y una regla explícita de gasto máximo.
 
-\newann{K}{Reconstrucción de una operación en Lima}
-\head{Qué decisiones se pueden rastrear}
-Al preparar la demostración, el programa guarda el primer torneo y el primer cruce en que ambos hijos cambian. En el registro de Lima, los padres de esos dos ejemplos coinciden. Las cien rutas iniciales son distintas. El torneo toma veinte de ellas. Los dos mejores candidatos de la muestra tienen aptitudes $-0{,}005819$ y $-0{,}006348$. El mejor individuo de toda la población, con $-0{,}001590$, quedó fuera de esa muestra. El torneo permite así que otras rutas participen en la reproducción.
-
-\begin{table}[htbp]
-\centering
-\caption*{Tabla K1. Padres e hijos almacenados en Lima [7]. Con los cortes $(14,15)$, la posición 15 es la única del centro.}
-{\small
-\begin{tabularx}{\linewidth}{@{}L{1.9cm}Y@{}}
-\toprule
-\textbf{Individuo} & \textbf{Secuencia, con la posición 15 destacada}\\\midrule
-Padre $p$ & $1,19,16,15,10,8,4,7,2,3,14,11,20,17,\mathbf{18},12,5,6,13,9$\\
-Padre $q$ & $1,11,13,16,9,19,20,4,18,17,14,15,6,3,\mathbf{7},5,10,8,12,2$\\
-Hijo $h_1$ & $1,11,16,19,20,4,17,14,15,3,7,10,8,2,\mathbf{18},13,9,6,5,12$\\
-Hijo $h_2$ & $1,19,16,15,4,3,14,11,20,17,18,6,13,9,\mathbf{7},10,8,2,12,5$\\
-\bottomrule
-\end{tabularx}}
-\end{table}
-
-\head{Una operación de mutación verificable}
-Para ilustrar la mutación, \texttt{python/run\_lima.py} toma $h_1$ y hace una demostración independiente con $\mu=0{,}9$. La fila 18 contiene veinte indicadores activos. El sufijo $(13,9,6,5,12)$ pasa a $(13,9,5,6,12)$. Las conexiones que se retiran son $9\to6$, $6\to5$ y $5\to12$. En su lugar aparecen $9\to5$, $5\to6$ y $6\to12$. Las demás contribuciones permanecen iguales.
-
-El recorrido baja de 136,0594 a 134,2864 km y de 224,94 a 222,33 minutos. Su costo pasa de S/ 417,23 a S/ 412,80. La puntuación mejora de $-0{,}010629$ a $-0{,}009928$, todavía inferior al mejor padre del torneo. Este ejemplo se almacena por separado del historial. La corrida empezó con $\mu=0{,}1$ y activó el rescate en la generación 10.
-
-\head{Agrupación inicial y transmisión por cruce}
-Para tres museos específicos, por ejemplo 4, 7 y 2, hay $\binom{19}{3}=969$ conjuntos de posiciones posibles en la cola libre de Lima. Si las permutaciones iniciales son uniformes, los tres museos pueden quedar consecutivos en cualquiera de 17 ventanas, en cualquier orden. La probabilidad es $17/969\simeq1{,}75\%$.
-
-En cambio, el 21,76\% del anexo E parte de un padre que ya coloca dos destinos en posiciones determinadas. La primera cifra describe cómo puede aparecer una agrupación al inicializar. La segunda cuantifica cómo se puede transmitir información existente. Para medir si esa transmisión ayuda a mejorar una ruta, hay que volver a evaluar sus arcos.
+\clearpage
+\section*{Bibliografía}
+\addcontentsline{toc}{section}{Bibliografía}
+\begingroup\fontsize{10.5}{12.5}\selectfont\setlength{\parskip}{6pt}
+\kicker{Turismo y planificación de itinerarios}
+\refe{1}{Ministerio de Comercio Exterior y Turismo del Perú. \emph{Lima. Reporte regional de turismo, año 2025}, pp.~4--5. Datos de visitas del Ministerio de Cultura. \href{https://cdn.www.gob.pe/uploads/document/file/7930772/6659083-reporte-regional-de-turismo-lima-ano-2025.pdf?v=1774990751\#page=4}{Informe regional, sección Lugares turísticos}.}
+\refe{2}{Vansteenwegen, P., Souffriau, W., Vanden Berghe, G. y Van Oudheusden, D. (2011). The City Trip Planner: An expert system for tourists. \emph{Expert Systems with Applications}, 38(6), 6540--6546. \href{https://doi.org/10.1016/j.eswa.2010.11.085}{doi.org/10.1016/j.eswa.2010.11.085}.}
+\refe{3}{Garcia, A., Vansteenwegen, P., Arbelaitz, O., Souffriau, W. y Linaza, M. T. (2013). Integrating public transportation in personalised electronic tourist guides. \emph{Computers \& Operations Research}, 40(3), 758--774. \href{https://doi.org/10.1016/j.cor.2011.03.020}{doi.org/10.1016/j.cor.2011.03.020}.}
+\refe{4}{Şehab, M. y Turan, M. (2024). An enhanced genetic algorithm solution for itinerary recommendation considering various constraints. \emph{PeerJ Computer Science}, 10, e2340. \href{https://doi.org/10.7717/peerj-cs.2340}{doi.org/10.7717/peerj-cs.2340}. Se consultaron las ecuaciones 1--13, las tablas 2--9 y los resultados de Burma14.}
+\kicker{Implementaciones y datos}
+\refe{5}{Şehab, M. \emph{GA-for-Itinerary-Planning}. Repositorio MATLAB, revisión \texttt{7cd096d}. \href{https://github.com/MuhammedSehab/GA-for-Itinerary-Planning/tree/7cd096d5987e1eab27ca5042ce516ef47ad0253d/Turism_Istanbul}{Código y matrices de Estambul}.}
+\refe{6}{Arbues. \emph{GA Itinerary Planning PC3}. Adaptación a Python y archivos de Estambul, revisión \texttt{e84ed98}. \href{https://github.com/Arbues/ga-itinerary-planning-pc3/tree/e84ed98c8ecd65bf269da847ee26147f1f282d70}{Repositorio de la adaptación}.}
+\refe{7}{Pezo, S., Perez, A. y Condor, K. (2026). \emph{Atlas GA. Lima y Estambul}. \href{https://github.com/thsergitox/atlas-ga-lima/tree/1aa36d2a7c3a2942d12d0046bd544b8a15164943}{Código y datos, revisión 1aa36d2}. Véanse \texttt{data/algorithm.py}, las tres trazas, \texttt{docs/DATA.md} y las \href{https://atlas-ga-lima.vercel.app/?caso=lima\#supervivencia-esquemas}{demostraciones de la presentación}.}
+\refe{8}{HeiGIT. \href{https://giscience.github.io/openrouteservice/api-reference/endpoints/directions/}{openrouteservice, Directions Service}. Perfil de automóvil. Trayectos del 12 de noviembre de 2026. © openrouteservice by HeiGIT, \href{https://creativecommons.org/licenses/by-sa/4.0/}{CC BY-SA 4.0}. Cartografía y puntos © \href{https://www.openstreetmap.org/copyright}{colaboradores de OpenStreetMap}, ODbL.}
+\kicker{Representación, convergencia y optimización exacta}
+\refe{9}{Goldberg, D. E. y Lingle, R., Jr. (1985). Alleles, loci, and the traveling salesman problem. \emph{Proceedings of the First International Conference on Genetic Algorithms and Their Applications}, 154--159. \href{https://gpbib.cs.ucl.ac.uk/icga/icga1985-ocr.pdf\#page=163}{Esquemas de ordenación, pp.~156--157}.}
+\refe{10}{Goldberg, D. E. (1989). \emph{Genetic Algorithms in Search, Optimization, and Machine Learning}. Addison-Wesley. Elitismo, p.~115. Permutaciones y operadores de reordenamiento, pp.~170--175.}
+\refe{11}{Rudolph, G. (1994). Convergence analysis of canonical genetic algorithms. \emph{IEEE Transactions on Neural Networks}, 5(1), 96--101. \href{https://doi.org/10.1109/72.265964}{doi.org/10.1109/72.265964}.}
+\refe{12}{Dinkelbach, W. (1967). On nonlinear fractional programming. \emph{Management Science}, 13(7), 492--498. \href{https://doi.org/10.1287/mnsc.13.7.492}{doi.org/10.1287/mnsc.13.7.492}.}
+\refe{13}{Held, M. y Karp, R. M. (1962). A dynamic programming approach to sequencing problems. \emph{Journal of the Society for Industrial and Applied Mathematics}, 10(1), 196--210. \href{https://doi.org/10.1137/0110015}{doi.org/10.1137/0110015}.}
+\endgroup
 
 \end{document}
