@@ -96,7 +96,20 @@ Se tomaron como referencia los doce museos de Estambul del artículo y sus datos
 \section{Descripción de la solución}
 \label{sec:solucion}
 \subsection{Modelo de ruta abierta}
-Sean $V=\{1,\ldots,n\}$ los destinos y $s$ el museo inicial. Cada conexión dirigida $i\to j$ tiene distancia $d_{ij}$, tiempo $t_{ij}$ y costo $c_{ij}$. La ruta $r=(r_1,\ldots,r_n)$ parte de $s$, visita cada museo una vez y termina en el último destino. La formulación por arcos del artículo exige una entrada y una salida por vértice [4, ec.~4--6]. Su código MATLAB suma los traslados hasta el último destino y adopta así un recorrido abierto [5]. Seguimos ese modelo. Sus magnitudes se calculan sobre $n-1$ conexiones.
+Sean $V=\{1,\ldots,n\}$ los destinos y $s$ el museo inicial. Cada conexión dirigida $i\to j$ tiene distancia $d_{ij}$, tiempo $t_{ij}$ y costo $c_{ij}$. La ruta $r=(r_1,\ldots,r_n)$ parte de $s$, visita cada museo una vez y termina en el último destino. La formulación por arcos del artículo exige una entrada y una salida por vértice [4, ec.~4--6]. Su código MATLAB suma los traslados hasta el último destino y adopta así un recorrido abierto [5]. Seguimos ese modelo.
+
+La matriz de distancias $\mathbf D=(d_{ij})\in\mathbb{R}^{n\times n}$ almacena los kilómetros recorridos desde el museo de la fila $i$ hasta el museo de la columna $j$. Su diagonal vale cero y puede ocurrir que $d_{ij}\ne d_{ji}$. En Lima, la \href{https://github.com/thsergitox/atlas-ga-lima/blob/444ce77ed9c1c016d48280539e3e22f0aeedfc9f/data/distance.csv}{matriz completa de $20\times20$} contiene esta submatriz para el MALI (1), el Museo Larco (2) y el Museo de Arte Italiano (4) [7, 8].
+\begin{equation}
+ \label{eq:matriz-distancias}
+ \begin{array}{c|rrr}
+ \text{Origen / destino} & 1 & 2 & 4 \\ \hline
+ 1 & 0 & 5{,}1880 & 0{,}9881 \\
+ 2 & 5{,}7151 & 0 & 5{,}6182 \\
+ 4 & 1{,}9980 & 5{,}4063 & 0
+ \end{array}
+ \qquad \text{(km)}.
+\end{equation}
+Por ejemplo, el fragmento $1\to4\to2$ suma $d_{14}+d_{42}=0{,}9881+5{,}4063=6{,}3944$ km. Aplicamos la misma suma a las $n-1$ conexiones de la ruta completa para obtener la distancia, el tiempo y el costo acumulados.
 \[
  D(r)=\sum_{k=1}^{n-1}d_{r_k,r_{k+1}},\quad
  T(r)=\sum_{k=1}^{n-1}t_{r_k,r_{k+1}},\quad
@@ -114,7 +127,7 @@ Cada ruta admisible corresponde a una única permutación. Hay $11!=39\,916\,800
 
 Sea $B>0$ el presupuesto de traslado, fijo en cada instancia y expresado en la misma moneda que el costo total $C(r)$. En Lima, $B=360$ soles. En las dos instancias de Estambul, $B=2\,000$ liras turcas. El cociente $C(r)/B$ indica qué fracción del presupuesto se gasta y $1-C(r)/B$ indica qué fracción queda disponible.
 
-Sean $d_{\max}$ y $t_{\max}$ la mayor distancia y el mayor tiempo entre dos destinos en sus respectivas matrices. Con los totales de la sección 3.1 se define el esfuerzo normalizado $A(r)$. La aptitud $F(r)$ divide la fracción disponible del presupuesto entre ese esfuerzo [4, ec.~11--12] [5].
+El valor $d_{\max}=\max_{i,j}d_{ij}$ se toma de la matriz completa $\mathbf D$ de la sección 3.1. En Lima vale $18{,}9062$ km. La ecuación~\eqref{eq:matriz-distancias} muestra solo tres museos. De la misma manera, $t_{\max}=\max_{i,j}t_{ij}$ se obtiene de la matriz de tiempos. Con los totales de la sección 3.1 se define el esfuerzo normalizado $A(r)$. La aptitud $F(r)$ divide la fracción disponible del presupuesto entre ese esfuerzo [4, ec.~11--12] [5].
 \[
  A(r)=\frac{D(r)}{d_{\max}}+\frac{T(r)}{t_{\max}}>0,\qquad
  F(r)=\frac{1-C(r)/B}{A(r)}.
@@ -289,10 +302,10 @@ La representación por permutaciones responde directamente a la decisión de ord
 
 El método mejoró las rutas iniciales en las tres instancias. En Estambul vial la corrida archivada igualó el óptimo. En Lima redujo la distancia, el tiempo y el costo simulado, aunque la comparación con el vecino más cercano mostró que ese avance fue insuficiente para justificar una ventaja sistemática del genético. La comparación exacta confirma que una meseta puede corresponder a una solución subóptima. Para evaluar si la conclusión cambia con otras configuraciones conviene variar las poblaciones iniciales y aislar el efecto del cruce. Si se busca una agenda de visitas, habría que incorporar horarios y duraciones además del traslado.
 
-\clearpage
+\Needspace{6\baselineskip}
 \section*{Bibliografía}
 \addcontentsline{toc}{section}{Bibliografía}
-\begingroup\fontsize{10.5}{12.5}\selectfont\setlength{\parskip}{6pt}
+\begingroup\fontsize{10.5}{12}\selectfont\setlength{\parskip}{2.5pt}
 \kicker{Turismo y planificación de itinerarios}
 \refe{1}{Ministerio de Comercio Exterior y Turismo del Perú. \emph{Lima. Reporte regional de turismo, año 2025}, pp.~4--5. Datos de visitas del Ministerio de Cultura. \href{https://cdn.www.gob.pe/uploads/document/file/7930772/6659083-reporte-regional-de-turismo-lima-ano-2025.pdf?v=1774990751\#page=4}{Informe regional, sección Lugares turísticos}.}
 \refe{2}{Vansteenwegen, P., Souffriau, W., Vanden Berghe, G. y Van Oudheusden, D. (2011). The City Trip Planner: An expert system for tourists. \emph{Expert Systems with Applications}, 38(6), 6540--6546. \href{https://doi.org/10.1016/j.eswa.2010.11.085}{doi.org/10.1016/j.eswa.2010.11.085}.}
