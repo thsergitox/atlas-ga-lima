@@ -66,14 +66,12 @@ Este trabajo adapta su escenario S6 a veinte museos de Lima y conserva dos insta
 
 \clearpage
 \section{Descripción del problema}
-\subsection{Rutas abiertas con origen fijo}
-Sea $V=\{1,\ldots,n\}$ el conjunto de destinos y $s$ el museo inicial. Cada arco dirigido $i\to j$ dispone de una distancia $d_{ij}$, un tiempo $t_{ij}$ y un costo $c_{ij}$. Una ruta $r=(r_1,\ldots,r_n)$ empieza en $s$, visita cada museo una vez y puede terminar en cualquiera de los demás. Sus tres magnitudes se calculan sobre los mismos $n-1$ arcos.
-\[
- D(r)=\sum_{k=1}^{n-1}d_{r_k,r_{k+1}},\quad
- T(r)=\sum_{k=1}^{n-1}t_{r_k,r_{k+1}},\quad
- C(r)=\sum_{k=1}^{n-1}c_{r_k,r_{k+1}}.
-\]
-La formulación por arcos del artículo exige una entrada y una salida por vértice [4, ec.~4--6]. Su MATLAB evalúa una secuencia abierta al sumar hasta el último destino [5]. Se adopta ese comportamiento. Las matrices pueden ser asimétricas. En Lima, del MALI al Museo de Arte Italiano hay 0,9881 km de recorrido vial, frente a 1,9980 km en sentido inverso [7, 8].
+\subsection{Recomendación de itinerarios turísticos}
+Una recomendación de itinerario convierte una lista de atractivos en un plan de visita. En turismo cultural, una persona puede disponer de una tarde, partir de su alojamiento y querer conocer varios museos de distintos barrios. Para que el plan le sirva, necesita decidir qué lugares visitar, en qué orden y cuánto tiempo reservar para llegar a cada uno. La conveniencia de una ruta depende del tiempo disponible, del presupuesto, de los intereses del visitante y de las condiciones de acceso a cada sede [2--4].
+
+El orden cambia la experiencia. Por ejemplo, visitar varias sedes de Barranco en la misma parte del recorrido evita regresar allí después de haber cruzado hacia otra zona. Dos secuencias que cubren los mismos museos pueden exigir distintos trayectos por calles de sentido único. En los datos de Lima, el recorrido del MALI al Museo de Arte Italiano mide 0,9881 km frente a 1,9980 km en sentido inverso [7, 8]. Comparar secuencias permite estimar cuánto tiempo queda para las visitas y cuánto dinero del presupuesto se destina al traslado. También ayuda a identificar cuándo conviene reducir el número de paradas o repartirlas entre varios días.
+
+El diseño completo de una agenda turística incluiría horarios de apertura, duración de cada visita, accesibilidad y opciones de transporte. El estudio se concentra en la decisión que queda una vez elegidos los lugares. Se busca un orden que permita visitar todos los museos de la lista con traslados razonables en distancia, tiempo y gasto. La instancia de veinte museos permite comparar órdenes a mayor escala que la del artículo.
 
 \subsection{Instancias y restricciones}
 \begin{table}[h!]
@@ -90,13 +88,22 @@ Lima vial & 20 & 380 & MALI (1), S/ 360 & Distancia y tiempo ORS, costo simulado
 \end{tabularx}
 \end{table}
 
-Para Estambul original se usan las matrices y la población del repositorio de referencia [5--7]. En la variante vial se reemplazan distancia y tiempo, y se mantiene el costo histórico. En Lima se consultó openrouteservice (ORS) con el perfil de automóvil [8]. El costo simulado es $c_{ij}=\max(8,\,4+2{,}5d_{ij})$ soles para $i\ne j$. El modelo usa tiempos de traslado estimados y deja fuera tráfico en vivo, horarios, entradas y permanencia en sala. La ruta de veinte destinos sirve para evaluar un problema de ordenamiento.
+Se tomaron como referencia los doce museos de Estambul del artículo y sus datos históricos [4--7]. La segunda instancia conserva los museos y los costos, y actualiza las distancias y los tiempos viales. La tercera considera veinte museos de Lima y un presupuesto didáctico de S/ 360. Para las instancias viales se consultó openrouteservice (ORS) con el perfil de automóvil [8]. Se usan tiempos estimados de traslado y costos simulados en Lima. Quedan fuera el tráfico en vivo, los horarios, las entradas y el tiempo en sala.
 
-El artículo plantea completar las visitas de un barrio antes de salir y examina esa propiedad mediante entropía [4, pp.~12--14]. El código original y Atlas GA calculan la aptitud con distancia, tiempo y gasto, de modo que un itinerario puede regresar a un barrio. La cobertura de todos los destinos y el origen fijo sí son requisitos de admisión. El presupuesto interviene en la aptitud. Las rutas por encima del presupuesto reciben puntajes negativos y pueden aparecer en la población.
+Şehab y Turan también plantean terminar las visitas de un barrio antes de salir y analizan esa práctica mediante entropía [4, pp.~12--14]. Es una manera de estudiar cómo se agrupan las visitas. En nuestras instancias se comparan secuencias para una lista fija de museos. Una ruta puede volver a un barrio cuando sus conexiones lo favorecen.
 
 \clearpage
 \section{Descripción de la solución}
 \label{sec:solucion}
+\subsection{Modelo de ruta abierta}
+Sean $V=\{1,\ldots,n\}$ los destinos y $s$ el museo inicial. Cada conexión dirigida $i\to j$ tiene distancia $d_{ij}$, tiempo $t_{ij}$ y costo $c_{ij}$. La ruta $r=(r_1,\ldots,r_n)$ parte de $s$, visita cada museo una vez y termina en el último destino. La formulación por arcos del artículo exige una entrada y una salida por vértice [4, ec.~4--6]. Su código MATLAB suma los traslados hasta el último destino y adopta así un recorrido abierto [5]. Seguimos ese modelo. Sus magnitudes se calculan sobre $n-1$ conexiones.
+\[
+ D(r)=\sum_{k=1}^{n-1}d_{r_k,r_{k+1}},\quad
+ T(r)=\sum_{k=1}^{n-1}t_{r_k,r_{k+1}},\quad
+ C(r)=\sum_{k=1}^{n-1}c_{r_k,r_{k+1}}.
+\]
+Para los traslados de Lima se usa el costo simulado $c_{ij}=\max(8,\,4+2{,}5d_{ij})$ soles si $i\ne j$ [7].
+
 \subsection{Representación por permutaciones y aptitud}
 Un cromosoma representa la ruta completa. El valor del gen identifica un museo y su posición indica cuándo se visita. Por ejemplo, $(1,4,3,2)$ selecciona los arcos $1\to4$, $4\to3$ y $3\to2$. Las variables binarias $x_{ij}$ del modelo por arcos describen esas conexiones. La estructura que manipula el algoritmo es el vector ordenado de identificadores [4, 9, 10]. Fijado el origen, el dominio es
 \[
@@ -109,7 +116,7 @@ La función ejecutada en el MATLAB de los autores maximiza la fracción del pres
 \[
  F(r)=\frac{1-C(r)/B}{A(r)},\qquad A(r)=D(r)/d_{\max}+T(r)/t_{\max}>0.
 \]
-Los máximos se toman de las dos matrices completas. Con diagonal cero, la normalización por rango de cada arco equivale a dividir entre su máximo. $F$ combina tres criterios en una puntuación. Si $C<B$, una reducción de distancia o de tiempo con las demás magnitudes fijas aumenta $F$. Al exceder el presupuesto cambia el signo del numerador, por lo que conviene examinar las tres magnitudes junto con el puntaje.
+Los máximos se toman de las dos matrices completas. Con diagonal cero, la normalización por rango de cada arco equivale a dividir entre su máximo. $F$ combina tres criterios en una puntuación. Si $C<B$, una reducción de distancia o de tiempo con las demás magnitudes fijas aumenta $F$. Una ruta puede exceder el presupuesto y permanecer en la población con aptitud negativa. Por ello, interpretamos el puntaje junto con las tres magnitudes.
 
 \subsection{Los nueve pasos del escenario S6}
 La figura 1 y la tabla 6 de [4], junto con el código [5], definen el flujo. El escenario usa $N=100$ y $G=100$.
