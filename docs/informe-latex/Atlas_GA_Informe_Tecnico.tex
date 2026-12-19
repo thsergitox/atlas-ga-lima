@@ -74,7 +74,7 @@ El orden cambia la experiencia. Por ejemplo, visitar varias sedes de Barranco en
 El diseño completo de una agenda turística incluiría horarios de apertura, duración de cada visita, accesibilidad y opciones de transporte. El estudio se concentra en la decisión que queda una vez elegidos los lugares. Se busca un orden que permita visitar todos los museos de la lista con traslados razonables en distancia, tiempo y gasto. La instancia de veinte museos permite comparar órdenes a mayor escala que la del artículo.
 
 \subsection{Instancias y restricciones}
-\begin{table}[h!]
+\begin{table}[ht!]
 \centering
 \caption{Instancias evaluadas. Los pares son dirigidos y excluyen la diagonal.}
 \begin{tabularx}{\linewidth}{@{}L{3.1cm}c c L{3.55cm}Y@{}}
@@ -170,11 +170,19 @@ Para un padre $p$, sean $L_p$, $M_p$ y $R_p$ su extremo izquierdo, centro y extr
 El símbolo $\Vert$ indica concatenación. Con los mismos cortes se obtiene también $h(q,p)$. Se realizan $N/2=50$ torneos y cruces para producir $2(50)=100$ hijos. La sección siguiente muestra cómo se sortean los cortes y cómo se construyen los dos hijos.
 
 \item \textbf{Mutar los hijos por intercambios adyacentes.}
-Para cada hijo se sortean $n\times n$ variables independientes $X_{ij}$ que valen 1 con probabilidad $\mu$ y 0 en caso contrario. Se recorren $i=2,\ldots,n-1$ en orden. La fila $i$ activa el intercambio de las posiciones $i$ e $i+1$ cuando $\prod_{j=1}^{n}X_{ij}=1$. Como deben coincidir $n$ unos, la probabilidad por fila es $\mu^n$. Con $\mu$ fija en esa pasada,
+Para cada hijo se sortean $n\times n$ variables independientes $X_{ij}$ que valen 1 con probabilidad $\mu$ y 0 en caso contrario. Se revisan las filas de izquierda a derecha en la ruta, desde $i=2$ hasta $i=n-1$. La fila $i$ activa el intercambio de las posiciones $i$ e $i+1$ cuando $\prod_{j=1}^{n}X_{ij}=1$. Como deben coincidir $n$ unos, la probabilidad por fila es $\mu^n$. Con $\mu$ fija en esa pasada,
 \[
  \Pr(\text{alguna fila activa})=1-(1-\mu^n)^{n-2}.
 \]
 Por ejemplo, para $n=12$ y $\mu=0{,}9$ se activa una fila particular con probabilidad $0{,}9^{12}\simeq0{,}2824$. La probabilidad de que se active al menos una de las diez filas elegibles es $0{,}9638$. La posición inicial queda fuera de todos los intercambios.
+
+Cada intercambio actúa sobre la ruta que dejó el paso anterior. Si se activan las filas 2 y 3, se intercambian primero las posiciones 2 y 3, y luego las posiciones 3 y 4.
+\[
+ (1,2,7,4,3,5,6)
+ \xrightarrow{\text{fila 2}}(1,7,2,4,3,5,6)
+ \xrightarrow{\text{fila 3}}(1,7,4,2,3,5,6).
+\]
+El destino 2 avanza de la posición 2 a la 3 y luego a la 4. El recorrido de izquierda a derecha indica el orden de revisión. Cada intercambio mueve un destino en cada sentido.
 
 \item \textbf{Evaluar los descendientes.}
 Si $\tilde h$ es la secuencia después de mutar, se recalculan $D(\tilde h)$, $T(\tilde h)$ y $C(\tilde h)$ usando sus nuevos arcos. Con esas magnitudes se obtiene $F(\tilde h)$ y se define $y_t=\max_{\tilde h\in O_t}F(\tilde h)$, donde $O_t$ reúne los 100 hijos mutados. Se usan las mismas matrices y el mismo presupuesto que para los padres.
@@ -234,7 +242,7 @@ Consideremos cinco destinos con origen 1 y costo unitario por arco. Tanto la dis
 Si todos los padres son $x$, el rescate puede mover el destino 5 una sola posición a la izquierda en su pasada de intercambios. El 5 queda entonces en la posición 4 o 5. En ambos hijos de COX permanece en esas posiciones. Si queda dentro del centro, se copia en su casilla. Si queda en el extremo derecho, este empieza como mínimo en la posición 4. La mutación final puede llevarlo como máximo hasta la posición 3. Como $y$ requiere el 5 en la posición 2, solo sobreviven copias de $x$. Esta población queda estancada en $0{,}75$, por debajo del óptimo $1{,}5$.
 
 \FloatBarrier
-\Needspace{10\baselineskip}
+\Needspace{5\baselineskip}
 \section{Resultados}
 \subsection{Comparación publicada y protocolo de evaluación}
 En Estambul, los autores informan $0{,}1339$ para S6, que llegó a su mejor valor en la generación 7, frente a $0{,}0942$ para S2. Los dos escenarios usan 100 rutas y 100 generaciones, pero cambian tanto el torneo como el cruce. Con 50 rutas y 50 generaciones, S12 obtiene $0{,}1267$ frente a $0{,}0870$ de S8. El promedio de ambas mejoras relativas es 43,89\% [4, tablas 6 y 7]. El contraste con selección fija, S3 frente a S6, mejora de $0{,}1195$ a $0{,}1339$ al cambiar CX por COX dentro de esas corridas.
@@ -278,7 +286,7 @@ La corrida vial de Estambul alcanza el óptimo desde la generación 4. La corrid
 
 \FloatBarrier
 \subsection{Resultados en Lima frente a una regla sencilla}
-\begin{table}[h!]
+\begin{table}[ht!]
 \centering
 \caption{Rutas de Lima evaluadas con las mismas matrices y el mismo presupuesto de S/ 360.}
 \begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
@@ -302,7 +310,7 @@ La representación por permutaciones responde directamente a la decisión de ord
 
 El método mejoró las rutas iniciales en las tres instancias. En Estambul vial la corrida archivada igualó el óptimo. En Lima redujo la distancia, el tiempo y el costo simulado, aunque la comparación con el vecino más cercano mostró que ese avance fue insuficiente para justificar una ventaja sistemática del genético. La comparación exacta confirma que una meseta puede corresponder a una solución subóptima. Para evaluar si la conclusión cambia con otras configuraciones conviene variar las poblaciones iniciales y aislar el efecto del cruce. Si se busca una agenda de visitas, habría que incorporar horarios y duraciones además del traslado.
 
-\Needspace{6\baselineskip}
+\clearpage
 \section*{Bibliografía}
 \addcontentsline{toc}{section}{Bibliografía}
 \begingroup\fontsize{10.5}{12}\selectfont\setlength{\parskip}{2.5pt}
