@@ -119,18 +119,59 @@ La función ejecutada en el MATLAB de los autores maximiza la fracción del pres
 Los máximos se toman de las dos matrices completas. Con diagonal cero, la normalización por rango de cada arco equivale a dividir entre su máximo. $F$ combina tres criterios en una puntuación. Si $C<B$, una reducción de distancia o de tiempo con las demás magnitudes fijas aumenta $F$. Una ruta puede exceder el presupuesto y permanecer en la población con aptitud negativa. Por ello, interpretamos el puntaje junto con las tres magnitudes.
 
 \subsection{Los nueve pasos del escenario S6}
-La figura 1 y la tabla 6 de [4], junto con el código [5], definen el flujo. El escenario usa $N=100$ y $G=100$.
+La figura 1 y la tabla 6 de Şehab y Turan [4], junto con el código de los autores [5], definen el flujo. Denotamos por $n$ el número de museos, por $N=100$ el tamaño de la población y por $G=100$ el número de generaciones. La lista $P_t$ contiene las $N$ rutas al inicio de la generación $t+1$, con $P_0$ como población inicial. Se admiten copias de una misma ruta como individuos distintos.
+
 \begin{enumerate}
-\setlength{\itemsep}{1.1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{4pt}
-\item \textbf{Configurar.} Fijar museos, matrices, origen, presupuesto y tasa inicial $\mu=0{,}1$.
-\item \textbf{Inicializar.} Mantener el origen y permutar el resto para cada ruta. El experimento de Estambul usa la población guardada.
-\item \textbf{Evaluar la población.} Calcular $F$ y ordenar de mayor a menor aptitud.
-\item \textbf{Seleccionar padres.} Sortear veinte candidatos. Elegir el mejor y luego la primera ruta distinta. Si hace falta, buscar en la población completa. Cuando todas las rutas coinciden, mutar una copia para intentar un segundo padre y subir $\mu$ a 0,9.
-\item \textbf{Cruzar con COX.} Usar dos padres y los mismos cortes para producir dos hijos. Repetir selección y cruce 50 veces para generar 100 descendientes.
-\item \textbf{Mutar.} Para cada hijo, sortear $n\times n$ indicadores con probabilidad $\mu$. Una fila $i$ completa de unos activa el intercambio entre $i$ e $i+1$. Se recorren en orden las filas $2,\ldots,n-1$, así se conserva el origen. Cada fila se activa con probabilidad $\mu^n$.
-\item \textbf{Evaluar los hijos.} Aplicar $F$ a las rutas que resultan de la mutación.
-\item \textbf{Reemplazar.} Reunir los 100 padres y los 100 hijos, y conservar los 100 mejores.
-\item \textbf{Registrar y parar.} Guardar la mejor ruta y sus métricas. Volver al torneo si quedan generaciones. La salida es la mejor ruta al completar las 100.
+\setlength{\itemsep}{3pt}
+\setlength{\parskip}{0pt}
+\setlength{\topsep}{4pt}
+
+\item \textbf{Configurar el problema.}
+Fijar el conjunto de destinos $V$, el origen $s$, las matrices $(d_{ij})$, $(t_{ij})$, $(c_{ij})$ y el presupuesto $B$. Esos datos definen el dominio $\Omega_s$ y la misma función $F$ para todas las generaciones. En el escenario S6, $\mu_0=0{,}1$ y se producen $N$ descendientes en cada generación.
+
+\item \textbf{Inicializar la población.}
+Para construir una ruta, se mantiene $s$ en la primera posición y se sortea una permutación $\pi$ de $V\setminus\{s\}$. Así, $r=(s,\pi_2,\ldots,\pi_n)\in\Omega_s$. Si se genera una población nueva con permutaciones uniformes, cada ruta válida tiene probabilidad $1/(n-1)!$ en cada sorteo. En el caso de Estambul del artículo se carga la población inicial guardada para comparar las configuraciones desde la misma referencia.
+
+\item \textbf{Evaluar la población.}
+Se calcula $F$ sobre cada ruta y se ordena de mayor a menor aptitud. Si $r_{t,k}$ es la ruta que ocupa el lugar $k$ después de ordenar, se cumple
+\[
+ F(r_{t,1})\ge F(r_{t,2})\ge\cdots\ge F(r_{t,N}),
+ \qquad b_t=F(r_{t,1}).
+\]
+Por ejemplo, para la mejor ruta inicial de Estambul original [7], $D=115$ km, $T=204$ min y $C=1\,126$ TL. Con $B=2\,000$ TL, $d_{\max}=55$ km y $t_{\max}=52$ min,
+\[
+ F(r_{0,1})=\frac{1-1126/2000}{115/55+204/52}\simeq0{,}072664.
+\]
+
+\item \textbf{Seleccionar dos padres por torneo modificado.}
+En cada torneo se sortean $m=\lfloor0{,}2N\rfloor=20$ índices sin reemplazo y se forma el conjunto $I$ de candidatos. El primer padre es $p_1=r_{t,i^*}$, donde $i^*\in\arg\max_{i\in I} F(r_{t,i})$. El segundo es la ruta de mayor aptitud entre los candidatos cuya secuencia difiere de $p_1$. Si no hay una distinta en el torneo, se busca en toda la población. Si tampoco aparece allí, se intenta obtener $p_2$ mutando una copia de $p_1$ con $\mu=0{,}9$ y se conserva ese valor de $\mu$ para la mutación posterior. Cada torneo vuelve a sortear los índices, por lo que un individuo puede participar en varios cruces.
+
+\item \textbf{Cruzar cada pareja con COX.}
+Para un padre $p$, sean $L_p$, $M_p$ y $R_p$ su extremo izquierdo, centro y extremo derecho, determinados por los cortes $a$ y $b$. Si $\operatorname{ord}_q$ reordena un extremo según la posición de sus destinos en $q$, el hijo de referencia $p$ es
+\[
+ h(p,q)=\operatorname{ord}_q(L_p)\ \Vert\ M_p\ \Vert\ \operatorname{ord}_q(R_p).
+\]
+El símbolo $\Vert$ indica concatenación. Con los mismos cortes se obtiene también $h(q,p)$. Se realizan $N/2=50$ torneos y cruces para producir $2(50)=100$ hijos. La sección siguiente muestra cómo se sortean los cortes y cómo se construyen los dos hijos.
+
+\item \textbf{Mutar los hijos por intercambios adyacentes.}
+Para cada hijo se sortean $n\times n$ variables independientes $X_{ij}$ que valen 1 con probabilidad $\mu$ y 0 en caso contrario. Se recorren $i=2,\ldots,n-1$ en orden. La fila $i$ activa el intercambio de las posiciones $i$ e $i+1$ cuando $\prod_{j=1}^{n}X_{ij}=1$. Como deben coincidir $n$ unos, la probabilidad por fila es $\mu^n$. Con $\mu$ fija en esa pasada,
+\[
+ \Pr(\text{alguna fila activa})=1-(1-\mu^n)^{n-2}.
+\]
+Por ejemplo, para $n=12$ y $\mu=0{,}9$ se activa una fila particular con probabilidad $0{,}9^{12}\simeq0{,}2824$. La probabilidad de que se active al menos una de las diez filas elegibles es $0{,}9638$. La posición inicial queda fuera de todos los intercambios.
+
+\item \textbf{Evaluar los descendientes.}
+Si $\tilde h$ es la secuencia después de mutar, se recalculan $D(\tilde h)$, $T(\tilde h)$ y $C(\tilde h)$ usando sus nuevos arcos. Con esas magnitudes se obtiene $F(\tilde h)$ y se define $y_t=\max_{\tilde h\in O_t}F(\tilde h)$, donde $O_t$ reúne los 100 hijos mutados. Se usan las mismas matrices y el mismo presupuesto que para los padres.
+
+\item \textbf{Aplicar el reemplazo elitista.}
+Se combinan los 100 padres y los 100 hijos evaluados, conservando sus multiplicidades. Si $\uplus$ indica unión con multiplicidad y $\operatorname{Top}_N^F$ ordena por $F$ y retiene los primeros $N$, entonces
+\[
+ P_{t+1}=\operatorname{Top}_N^F(P_t\uplus O_t).
+\]
+El torneo del paso 4 determina quién se cruza. El reemplazo de este paso determina quién sigue en la población. Todos los padres compiten por sobrevivir, hayan participado o no en un cruce.
+
+\item \textbf{Registrar y parar.}
+Se guarda la ruta de mejor aptitud de $P_{t+1}$ con sus métricas. Para $t+1<G$ se repite desde el torneo. Al completar $G=100$ generaciones, el resultado es una ruta $\hat r\in\arg\max_{r\in P_G}F(r)$. Se generan $NG=10\,000$ hijos durante la ejecución, contando también las rutas repetidas.
 \end{enumerate}
 
 \Needspace{10\baselineskip}
