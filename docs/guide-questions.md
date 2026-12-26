@@ -70,7 +70,11 @@ No necesariamente. Es una función escalar que combina tres aspectos; una ruta p
 
 ### ¿Por qué no probamos todas las rutas?
 
-Con veinte destinos e inicio fijo hay 19! órdenes. La búsqueda exhaustiva crece factorialmente. El genético explora candidatos mediante selección y variación; sacrifica la garantía de enumerar todo a cambio de una búsqueda acotada. Cien generaciones no garantizan encontrar la mejor ruta existente. Para un caso pequeño podría contrastarse con un método exacto, pero esa validación no se ha incorporado a esta exposición.
+Con veinte destinos e inicio fijo hay 19! órdenes. La búsqueda exhaustiva crece factorialmente. El genético explora candidatos mediante selección y variación; sacrifica la garantía de enumerar todo a cambio de una búsqueda acotada. Cien generaciones no garantizan encontrar la mejor ruta existente. Para saber qué tan cerca quedamos calculamos aparte el óptimo con programación dinámica (`python/exact_optimum.py`).
+
+### ¿Qué tan lejos quedaron del óptimo?
+
+La corrida guardada de Estambul original quedó a 3.76 % del óptimo, la de Estambul ORS lo alcanzó y la de Lima quedó a 45.41 %. En treinta réplicas por caso se llegó al óptimo 1, 12 y 0 veces. En Lima, ir siempre al museo más cercano da un fitness de 0.0444, mejor que el 0.0275 de la corrida guardada, y solo 2 de las 30 réplicas lo superan. En Estambul las 60 réplicas superan a esa regla. Con veinte destinos, la misma población y las mismas generaciones exploran una parte mucho menor del espacio.
 
 ### ¿Por qué COX y no cruzamiento de un punto normal?
 
@@ -90,7 +94,7 @@ Podemos afirmar que añadimos explicación visual, una adaptación a Lima y reco
 
 ### ¿Cómo se haría una comparación más rigurosa?
 
-Mantener constantes lugares, población inicial, presupuesto y costo; medir ambas rutas con matrices comunes; repetir las corridas; reportar mejor, promedio, dispersión y tiempo de ejecución; contrastar con una referencia exacta cuando sea viable. Para estudiar solo el efecto de D/T habría que controlar también la aleatoriedad experimental. Eso es una propuesta de evaluación futura, no un resultado realizado aquí.
+Mantener constantes lugares, población inicial, presupuesto y costo; medir ambas rutas con matrices comunes; repetir las corridas; reportar mejor, promedio, dispersión y tiempo de ejecución; contrastar con una referencia exacta cuando sea viable. Para estudiar solo el efecto de D/T habría que controlar también la aleatoriedad experimental. Aquí se hicieron treinta réplicas por caso desde una población inicial fija y se compararon con el óptimo exacto; aislar el efecto de cada operador queda como trabajo futuro.
 
 ### ¿Qué parte es original de nuestro trabajo?
 

@@ -16,9 +16,25 @@ export function intro(ctx) {
   };
 }
 
+const pipelineSteps = [
+  ['dataset', 'Datos'],
+  ['poblacion', 'Población'],
+  ['fitness', 'Fitness'],
+  ['seleccion', 'Selección'],
+  ['cruce', 'COX'],
+  ['mutacion', 'Mutación'],
+  ['reemplazo', 'Reemplazo']
+];
+const pipelineReasons = [
+  ['fundamento-cox', 'Qué conserva COX'],
+  ['supervivencia-esquemas', 'Cuándo sobrevive un esquema'],
+  ['mejora-fitness', 'Por qué converge'],
+  ['resultado', 'Qué se logró']
+];
+
 export function pipeline(ctx) {
   ctx.map.show(ctx.experiment.run.history.at(-1).route);
-  ctx.stage.innerHTML = `<div class="pipeline-panel"><div class="pipeline-origin"><span>Şehab y Turan · 2024</span><a href="https://doi.org/10.7717/peerj-cs.2340" target="_blank" rel="noreferrer">PeerJ Computer Science · e2340 ↗</a></div><div class="pipeline-track">${['Datos', 'Población', 'Fitness', 'Selección', 'COX', 'Mutación', 'Reemplazo'].map((label, i) => `<button data-go="${[2, 3, 4, 5, 6, 8, 9][i]}"><span>${i + 1}</span>${label}</button>`).join('')}</div><p>Port Python de Arbues · ${ctx.profile.shortCity}: ${ctx.museums.length} destinos · 100 rutas × 100 generaciones</p></div>`;
+  ctx.stage.innerHTML = `<div class="pipeline-panel"><div class="pipeline-origin"><span>Şehab y Turan · 2024</span><a href="https://doi.org/10.7717/peerj-cs.2340" target="_blank" rel="noreferrer">PeerJ Computer Science · e2340 ↗</a></div><div class="pipeline-track">${pipelineSteps.map(([id, label], i) => `<button data-lesson="${id}"><span>${i + 1}</span>${label}</button>`).join('')}</div><div class="pipeline-reasons">${pipelineReasons.map(([id, label]) => `<button class="text-button" data-lesson="${id}">${label}</button>`).join('')}</div><p>Port Python de Arbues · ${ctx.profile.shortCity}: ${ctx.museums.length} destinos · 100 rutas × 100 generaciones</p></div>`;
 }
 
 export function population(ctx) {

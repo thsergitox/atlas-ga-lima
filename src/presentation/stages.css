@@ -1,11 +1,12 @@
-.pipeline-origin{display:flex;justify-content:space-between;gap:16px;font-size:12px;margin-bottom:20px;color:var(--muted)}
+.pipeline-origin{display:flex;justify-content:space-between;gap:16px;font-size:12px;margin-bottom:14px;color:var(--muted)}
 .pipeline-origin a{text-decoration:none}
 .pipeline-track{display:flex;align-items:flex-start;gap:7px}
 .pipeline-track button{padding:0;flex:1;border:0;background:none;color:var(--ink);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
 .pipeline-track button>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tint);color:var(--blue);font-size:12px}
 .pipeline-track button:not(:last-child):after{content:'';position:absolute;left:calc(50% + 18px);top:15px;width:calc(100% - 30px);height:1px;background:var(--blue-light)}
 .pipeline-track button:hover span{background:var(--blue);color:white}
-.pipeline-panel>p{font-size:11px;color:var(--muted);margin-top:20px}
+.pipeline-reasons{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.pipeline-panel>p{font-size:11px;color:var(--muted);margin-top:10px}
 .museum-list{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px}
 .museum-list button{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font-size:12px;text-align:left;padding:5px 0}
 .museum-list b{color:var(--blue);font-weight:600;min-width:18px;font-variant-numeric:tabular-nums}

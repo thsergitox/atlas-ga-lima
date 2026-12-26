@@ -1,8 +1,8 @@
 ## Persona 3 · Mutación, evolución y resultados
 
-**Responsabilidad:** completar el ciclo, demostrar cambios de ruta y cerrar con evidencia y límites. Diapositivas 9–14. Hay más slides porque varias son breves; el tiempo se concentra en mutación y comparación.
+**Responsabilidad:** completar el ciclo, demostrar cambios de ruta y cerrar con evidencia y límites. Diapositivas 10–16. Hay más slides porque varias son breves; el tiempo se concentra en mutación y comparación.
 
-### Diapositiva 9 · Mutación
+### Diapositiva 10 · Mutación
 
 **En pantalla.** Ver matriz, selector de \(\mu\), probabilidad de activar una fila y Siguiente intercambio. Relacionar los genes intercambiados con los tramos de colores; las conexiones anteriores quedan grises discontinuas.
 
@@ -26,7 +26,7 @@ Hay diez filas candidatas en Estambul y dieciocho en Lima. Los swaps se aplican 
 
 **Cuidado.** μ = 0.9 no significa 90 % de swaps por gen. Con μ = 0.1 la mutación casi nunca actúa para estos tamaños: es una particularidad del código revisado. Un sorteo sin filas activas deja la ruta intacta; no se fabrica un cambio para la animación.
 
-### Diapositiva 10 · Reemplazo
+### Diapositiva 11 · Reemplazo
 
 **En pantalla.** Cien padres más cien hijos, doscientos candidatos y cien supervivientes.
 
@@ -38,7 +38,9 @@ P_{t+1}=\operatorname{Top}_{100}(P_t\uplus O_t),\qquad f^*_{t+1}\ge f^*_t.
 
 El símbolo de unión con multiplicidad recuerda que el código concatena listas y permite duplicados. **Cuidado:** conservar la mejor aptitud no conserva necesariamente diversidad ni demuestra un óptimo global.
 
-### Diapositiva 11 · Evolución
+{{FITNESS_PROOF}}
+
+### Diapositiva 13 · Evolución
 
 **En pantalla.** Gráfica, reproducción y selector de generación. El mapa y las métricas corresponden a la ruta guardada de ese paso.
 
@@ -50,7 +52,7 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 **Cuidado.** La curva no se inventa en JavaScript ni representa entrenamiento de una red neuronal. La no disminución se explica por el reemplazo elitista. Las demostraciones interactivas de operadores pueden producir ejemplos distintos de la corrida guardada.
 
-### Diapositiva 12 · Resultado y comparación
+### Diapositiva 14 · Resultado y comparación
 
 **En pantalla.** Mejor inicial/Mejor encontrada. En Estambul ORS, abrir Paper vs ORS y señalar la nota que evalúa ambas rutas bajo las mismas matrices.
 
@@ -66,7 +68,7 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 **Cuidado.** Son corridas aleatorias con fechas y proveedores diferentes. No prueban que ORS sea mejor, que cambiar la fuente cause la mejora ni que se alcanzó el óptimo. Tampoco se comparan directamente los fitness de Lima y Estambul, porque difieren tamaño, moneda, presupuesto y normalizadores. Para investigar superioridad harían falta repeticiones controladas y análisis de variabilidad.
 
-### Diapositiva 13 · Código y ejecución en vivo
+### Diapositiva 15 · Código y ejecución en vivo
 
 **En pantalla.** Código Python completo a la izquierda. A la derecha: controles, explicación del paso, posiciones del cromosoma, fitness y mapa. La casilla pequeña es la posición de visita y el número grande es el ID del destino; un museo no cambia de coordenadas cuando se reordena la ruta.
 
@@ -76,14 +78,14 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 **Decir al ejecutar todo.** “Este botón continúa desde el estado actual hasta cien generaciones. Podemos pausarlo sin volver a sortear los pasos anteriores. La curva azul muestra la mejor aptitud y la verde discontinua el promedio, desde la evaluación inicial en la generación cero. Su forma proviene de los cálculos. Si se aplana, lo observamos; no lo imponemos. El mejor valor y el promedio no disminuyen por el reemplazo elitista, aunque cada hijo pueda empeorar.”
 
-**Distinguir los entornos.** El panel muestra el archivo Python íntegro y descargable, pero el cálculo interactivo utiliza un motor JavaScript equivalente que se ejecuta localmente. El laboratorio genera una población nueva; `python3 algorithm.py experiment.json` carga la población inicial guardada del JSON. Ambos respetan el mismo orden de operadores y función objetivo, pero sus generadores aleatorios y poblaciones de partida pueden diferir. No se afirma igualdad de resultados ni reproducción exacta de la traza guardada de la diapositiva 11.
+**Distinguir los entornos.** El panel muestra el archivo Python íntegro y descargable, pero el cálculo interactivo utiliza un motor JavaScript equivalente que se ejecuta localmente. El laboratorio genera una población nueva; `python3 algorithm.py experiment.json` carga la población inicial guardada del JSON. Ambos respetan el mismo orden de operadores y función objetivo, pero sus generadores aleatorios y poblaciones de partida pueden diferir. No se afirma igualdad de resultados ni reproducción exacta de la traza guardada de la diapositiva 13.
 
-**Cuidado.** Reiniciar prepara una nueva corrida; Paso a paso realiza su inicialización. No se fija semilla ni se alteran las matrices. Una meseta en cien generaciones no demuestra un óptimo global. Terminada la ejecución, relacionar el reemplazo con la prueba de la diapositiva 15 y la conservación del centro con la diapositiva 16.
+**Cuidado.** Reiniciar prepara una nueva corrida; Paso a paso realiza su inicialización. No se fija semilla ni se alteran las matrices. Una meseta en cien generaciones no demuestra un óptimo global. Terminada la ejecución, relacionar el reemplazo con la convergencia de la diapositiva 12 y la conservación del centro con la diapositiva 9.
 
-### Diapositiva 14 · Fuentes y límites
+### Diapositiva 16 · Fuentes y límites
 
 **En pantalla.** Artículo, repositorio original, port Python, procedencia y descargas CSV/GeoJSON/JSON.
 
 **Decir.** “Nuestro aporte es una implementación explicable y una adaptación de datos. Conectamos el artículo y su código con matrices verificables, geometrías y demostraciones. Los operadores y el planteamiento se atribuyen a sus autores. Conservamos el caso original para distinguirlo de nuestras nuevas adquisiciones.”
 
-**Transición al cierre matemático.** “El tiempo de traslado no incluye visitas; el costo de Lima es simulado y el de Estambul es histórico. Con estas condiciones claras, terminamos demostrando qué conserva el algoritmo y cuándo mejora el fitness.”
+**Cierre.** “El tiempo de traslado no incluye visitas; el costo de Lima es simulado y el de Estambul es histórico. Con estas condiciones claras, el algoritmo nos da rutas válidas, no pierde la mejor que encuentra y mejora la ruta inicial en los tres casos.”

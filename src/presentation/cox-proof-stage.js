@@ -33,9 +33,9 @@ export function coxProof({ stage }) {
       </section>
       <section aria-labelledby="cox-example-title">
         <h2 id="cox-example-title">Ejemplo en Lima</h2>
-        <p>En una ruta de 20 destinos, fijemos las visitas 7 y 9 del padre y dejemos libre la 8. Los cortes <code>a = 6</code> y <code>b = 9</code> copian las posiciones 7, 8 y 9. Así, las dos visitas exigidas quedan en su lugar, cualquiera sea el destino que ocupe cada una.</p>
+        <p>En una ruta de 20 destinos, fijemos las visitas 7 y 9 del padre y dejemos libre la 8. Los cortes <code>a = 6</code> y <code>b = 9</code> copian las posiciones 7, 8 y 9. Así, las dos visitas exigidas quedan en su lugar, cualquiera sea el destino que ocupe cada una. Al sumar todos los cortes favorables, la cota es <strong>21,76 %</strong>: el esquema sobrevive al cruce por lo menos esa fracción de las veces.</p>
       </section>
-      <p class="cox-proof-guide"><a href="guion.html#guion-ampliado-de-cierre-supervivencia-de-esquemas-con-cox" target="_blank" rel="noreferrer">Guion para exponer la demostración ↗</a></p>
+      <p class="cox-proof-guide"><a href="guion.html#diapositiva-9-supervivencia-de-esquemas-con-cox" target="_blank" rel="noreferrer">Guion para exponer la demostración ↗</a></p>
     </article>`;
 
   for (const element of stage.querySelectorAll('[data-math]')) {

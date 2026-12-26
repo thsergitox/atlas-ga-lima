@@ -13,11 +13,11 @@ Presentación interactiva en español del algoritmo genético de Şehab y Turan 
 
 ## Presentar
 
-El selector superior cambia el caso sin perder la diapositiva. Actualiza mapa, dataset, fórmulas, cromosomas, presupuesto, moneda y descargas. Dieciséis diapositivas: problema, pipeline, datos, población, fitness, selección, COX, fundamento de COX, mutación, reemplazo, evolución, resultado, código completo, fuentes, demostración del fitness y supervivencia de esquemas.
+El selector superior cambia el caso sin perder la diapositiva. Actualiza mapa, dataset, fórmulas, cromosomas, presupuesto, moneda y descargas. Dieciséis diapositivas: problema, pipeline, datos, población, fitness, selección, COX, fundamento de COX, supervivencia de esquemas, mutación, reemplazo, convergencia, evolución, resultado, código completo y fuentes. El orden se define solo en `src/presentation/lessons.js`; `app.js` asocia cada identificador con su demostración.
 
-La diapositiva 15 (`#mejora-fitness`) demuestra que el mejor fitness no disminuye por el reemplazo elitista y aumenta cuando aparece un hijo superior. Cita Goldberg p. 115 y distingue la mejora esperada condicional de una garantía global. `docs/guide-fitness-proof.md` incorpora al guion publicado una explicación ampliada de todas las variables y de cada paso de la prueba.
+La diapositiva 12 (`#mejora-fitness`) explica la convergencia en cuatro pasos: el mejor fitness no disminuye por el reemplazo elitista, se estabiliza y, a largo plazo, alcanza un óptimo local por intercambio vecino. Cita Goldberg p. 115 y distingue la mejora esperada condicional de una garantía global. `docs/guide-fitness-proof.md` incorpora al guion publicado una explicación ampliada de todas las variables y de cada paso de la prueba.
 
-La diapositiva 16 (`#supervivencia-esquemas`) adapta el método de Goldberg–Lingle (1985), pp.156–157, al COX ejecutado: demuestra una cota de supervivencia de esquemas antes de mutación con el sorteo real de cortes. `docs/guide-cox-survival.md` desarrolla la prueba y sus límites.
+La diapositiva 9 (`#supervivencia-esquemas`) adapta el método de Goldberg–Lingle (1985), pp.156–157, al COX ejecutado: demuestra una cota de supervivencia de esquemas antes de mutación con el sorteo real de cortes. `docs/guide-cox-survival.md` desarrolla la prueba y sus límites.
 
 Flechas: navegar. `F`: pantalla completa. `N`: notas. `Esc`: cerrar notas/índice. En el editor de código, las teclas de navegación desplazan el código.
 
@@ -25,13 +25,13 @@ Cada marcador abre una ficha con reseña, ubicación y fuente. El mapa tiene +/�
 
 **Ampliar mapa** abre una vista casi completa y conserva el zoom, las rutas y las fichas del mismo mapa. **Volver a diapositiva** restaura su posición; Escape permite salir de la vista ampliada. La atribución permanece visible. Por petición del usuario se retiró el botón de pantalla completa propio del mapa; la presentación conserva su control general. La cabecera mide 52 px en escritorio y el mapa tiene prioridad sobre el panel desplazable del paso.
 
-En **Notas** se puede abrir el guion completo, actualizado con el PDF del equipo. Se reparte entre tres personas: slides 1–4, 5–8 y 9–14; el guion calcula la carga actual de palabras; glosario y preguntas son anexos compartidos. Las fórmulas se muestran con KaTeX local. Los ejemplos de pestañas de una rama local se explican como apoyo textual, sin prometer controles ausentes.
+En **Notas** se puede abrir el guion completo, actualizado con el PDF del equipo. Se reparte entre tres personas: slides 1–4, 5–9 y 10–16; el guion calcula la carga actual de palabras; glosario y preguntas son anexos compartidos. Las fórmulas se muestran con KaTeX local. Los ejemplos de pestañas de una rama local se explican como apoyo textual, sin prometer controles ausentes.
 
-Editar `docs/guide-opening.md`, `guide-person-1.md` a `guide-person-3.md` y `guide-questions.md`; después ejecutar `python3 docs/render_guide.py`. Se generan [guion.md](guion.md), descargable, y `guion.html`, con matemáticas protegidas del procesamiento Markdown. Es conversión de documentación, sin compilación de la aplicación.
+Editar `docs/guide-opening.md`, `guide-person-1.md` a `guide-person-3.md`, `guide-cox-survival.md`, `guide-fitness-proof.md` y `guide-questions.md`; después ejecutar `python3 docs/render_guide.py`. Se generan [guion.md](guion.md), descargable, y `guion.html`, con matemáticas protegidas del procesamiento Markdown. Es conversión de documentación, sin compilación de la aplicación.
 
 Cada tramo activo tiene un color único sobre un contorno blanco para separarlo del mapa. Al avanzar, los tramos que permanecen conservan su color; los anteriores retirados se dibujan grises discontinuos. Al señalar una línea aparece su número y el par de destinos. Los colores identifican conexiones, no fitness ni costos.
 
-COX permite elegir cortes y ver sus dos hijos. La nueva diapositiva 8, Fundamento COX (`#fundamento-cox`), adapta la teoría de reordenamiento de Goldberg al inicio fijo y demuestra conservación del centro y de la permutación; distingue la referencia combinatoria uniforme de una garantía de mejora. Incluye la precisión de conteo de la fórmula impresa y los ejemplos de Lima y Estambul. Mutación muestra los intercambios y su matriz de indicadores (20×20 o 12×12); μ=.9 es la demostración de diversificación, mientras la corrida inicia en .1. Evolución reproduce cien generaciones Python guardadas, sin fabricar curvas. La diapositiva 13 permite copiar/descargar el Python completo y ejecutar un motor equivalente en JavaScript local: Paso a paso, Ejecutar todo, Pausar y Reiniciar. Código a la izquierda y cromosoma, curva real de mejor/promedio y mapa a la derecha. El laboratorio genera otra población sin semilla; conserva los datos guardados y no fabrica mesetas.
+COX permite elegir cortes y ver sus dos hijos. La diapositiva 8, Fundamento COX (`#fundamento-cox`), adapta la teoría de reordenamiento de Goldberg al inicio fijo y demuestra conservación del centro y de la permutación; distingue la referencia combinatoria uniforme de una garantía de mejora. Incluye la precisión de conteo de la fórmula impresa y los ejemplos de Lima y Estambul. Mutación muestra los intercambios y su matriz de indicadores (20×20 o 12×12); μ=.9 es la demostración de diversificación, mientras la corrida inicia en .1. Evolución reproduce cien generaciones Python guardadas, sin fabricar curvas. La diapositiva 15 permite copiar/descargar el Python completo y ejecutar un motor equivalente en JavaScript local: Paso a paso, Ejecutar todo, Pausar y Reiniciar. Código a la izquierda y cromosoma, curva real de mejor/promedio y mapa a la derecha. El laboratorio genera otra población sin semilla; conserva los datos guardados y no fabrica mesetas.
 
 ## Abrir localmente
 
@@ -60,6 +60,21 @@ python3 python/export_code.py
 Lima usa coordenadas OSM y380 recorridos dirigidos de openrouteservice: distancias viales, tiempos estimados y geometrías GeoJSON del mismo recorrido. Perfil driving-car, sin tráfico en vivo. Los costos `max(8,4+2.5D)` y el presupuesto de360 soles son hipótesis académicas, no tarifas comerciales ni una jornada de visitas validada. El histórico Haversine queda en `data/archive/haversine/`.
 
 El endpoint vigente es `https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson`. El dominio anterior tiene una cuota reducida y ya no corresponde al panel. La adquisición se limita a menos de40 consultas/min y conserva progreso en `.cache/ors/`. La clave solo se usa localmente, nunca en la web. Una vez preparado, el sitio reproduce las rutas y operadores sin consultar la API de ORS. Leaflet solicita solo las teselas del mapa al navegar, con atribución y caché del navegador. En Dataset se exploran las matrices y se invierte cualquier par; Fuentes permite descargar los380trazados y su procedencia.
+
+## Comprobar el algoritmo
+
+Solo biblioteca estándar; ninguno de estos comandos modifica archivos:
+
+```sh
+# Ejecutar el genético y mostrar el avance: lima, paper, istanbul o los tres
+python3 python/demo.py lima
+# Comprobar COX, supervivencia, elitismo y óptimos locales
+python3 python/check_claims.py
+# Certificar los óptimos con programación dinámica
+python3 python/exact_optimum.py
+```
+
+`run_lima.py` y `run_istanbul.py` sí reemplazan la traza guardada en `data/`.
 
 ## Datos originales del paper
 

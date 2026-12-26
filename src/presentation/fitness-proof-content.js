@@ -31,7 +31,7 @@ export function fitnessProofContent({ n, start }) {
         String.raw`q_t(\varepsilon)=P(Y_t\ge b_t+\varepsilon\mid\mathcal F_t),\quad I_t=\mathbf1_{\{Y_t\ge b_t+\varepsilon\}}`,
         String.raw`\Delta b_t\ge\varepsilon I_t\ \Longrightarrow\ \mathbb E[\Delta b_t\mid\mathcal F_t]\ge\varepsilon q_t(\varepsilon)`
       ],
-      conclusion: 'Iₜ vale 1 si ocurre ese evento y 0 en otro caso. La esperanza del indicador, condicionada a ℱₜ, es qₜ(ε). La cota es estrictamente positiva si qₜ(ε) > 0. Esa accesibilidad no está demostrada para toda población; qₜ no es μ ni μⁿ.'
+      conclusion: 'Iₜ vale 1 si ocurre ese evento y 0 en otro caso. La esperanza del indicador, condicionada a ℱₜ, es qₜ(ε). La cota es estrictamente positiva si qₜ(ε) > 0. El apartado del óptimo local muestra una situación en la que qₜ(ε) > 0; no vale para toda población. qₜ no es μ ni μⁿ.'
     },
     {
       title: 'Convergencia: qué se demuestra y qué queda abierto',
@@ -42,6 +42,16 @@ export function fitnessProofContent({ n, start }) {
         String.raw`\exists\,T<\infty:\quad b_t=b_\infty\le F^*\quad\forall t\ge T`
       ],
       conclusion: 'T puede depender de la trayectoria aleatoria. La cota cuenta aumentos estrictos, no generaciones de espera. Estas son deducciones para nuestro reemplazo; Goldberg p. 115 aporta el principio de conservación elitista, no una prueba específica de COX.'
+    },
+    {
+      title: 'Óptimo local: por qué puede dar el paso que falta',
+      paragraphs: ['Sea r la mejor ruta y supongamos que intercambiar las posiciones i e i + 1 la mejora, con 2 ≤ i ≤ n − 1. En una misma generación pueden coincidir tres eventos: r gana un torneo, los cortes son a = 2 y b = n − 1, y la mutación activa solo la fila i.', 'Con esos cortes el hijo es idéntico a r. El extremo izquierdo tiene el inicio y un destino, el derecho tiene un solo destino y el centro se copia: no queda nada que reordenar. La mutación hace entonces el intercambio que mejora.'],
+      equations: [
+        String.raw`P(a=2,\,b=n-1)=\frac1{(n-3)^2},\quad P(\text{solo fila }i)=\mu^n(1-\mu^n)^{n-3}`,
+        String.raw`p=P(r\text{ gana})\cdot\frac1{(n-3)^2}\cdot\mu^n(1-\mu^n)^{n-3}>0`,
+        String.raw`P(\text{no mejorar en }t\text{ generaciones})\le(1-p_{\min})^t\longrightarrow0`
+      ],
+      conclusion: 'pₘᵢₙ es el menor p entre los estados posibles, que son finitos. Con probabilidad 1 se llega a un óptimo local por intercambio vecino. Es una garantía a largo plazo: con n = 20 y μ = 0,1, μⁿ es 10⁻²⁰, y el camino solo es práctico cuando μ sube a 0,9. De las 90 réplicas guardadas, 89 terminaron en un óptimo local de este tipo. El óptimo global no está garantizado.'
     }
   ];
 }

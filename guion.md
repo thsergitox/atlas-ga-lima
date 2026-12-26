@@ -10,11 +10,11 @@ La carga cuenta palabras de texto, excluyendo fórmulas. El cálculo de lectura 
 
 | Persona | Diapositivas | Texto del bloque | Lectura orientativa |
 |---|---|---|---|
-| Persona 1 | 1–4 | 897 palabras | 6.9 min |
-| Persona 2 | 5–8 | 1254 palabras | 9.6 min |
-| Persona 3 | 9–14 | 1227 palabras | 9.4 min |
+| Persona 1 | 1–4 | 1009 palabras | 7.8 min |
+| Persona 2 | 5–9 | 1299 palabras | 10.0 min |
+| Persona 3 | 10–16 | 1234 palabras | 9.5 min |
 
-Las diapositivas 15 y 16 añaden un cierre matemático con guion ampliado al final del bloque de la Persona 3. Sus textos se presentan por separado y no están incluidos en los tiempos de la tabla anterior.
+Las diapositivas 9 (supervivencia de esquemas, Persona 2) y 12 (convergencia, Persona 3) van justo después del paso que explican. Su guion ampliado no está incluido en los tiempos de la tabla anterior.
 
 En cada paso, **En pantalla** indica qué señalar; **Decir** propone el discurso; **Fórmula y ejemplo** desarrolla el razonamiento; **Cuidado** delimita lo que puede afirmarse. Ensayen también las transiciones entre personas. Los tiempos de lectura son orientativos: las demostraciones y las preguntas requieren tiempo adicional.
 
@@ -135,12 +135,16 @@ Lima utiliza \(C_{ij}=\max(8,4+2.5D_{ij})\) soles fuera de la diagonal, como hip
 
 **Fórmula y ejemplo.** \(x=(6,\pi_2,\ldots,\pi_{12})\), con la cola una permutación de \(\{1,\ldots,12\}\setminus\{6\}\). Copiar mitades sin cuidado puede producir una ruta inválida: de [1,2,3,4] y [1,4,2,3], unir [1,2] con [2,3] genera [1,2,2,3], repite 2 y omite 4. Por eso necesitaremos operadores que conserven la validez.
 
+**Por qué permutaciones y no binario.** “La representación es por permutación. El factorial es la cantidad de rutas que existen, no el nombre de la representación. Elegimos permutaciones porque buscamos un orden: el cromosoma ya es la ruta y no hay que decodificarlo. En binario, si el destino 4 es 00100 y cambia un bit, pasa a ser 00101, que es el 5; se repite uno y se pierde otro. Con COX y los intercambios solo cambia el orden, así que toda ruta sigue siendo válida.”
+
+Con veinte destinos y cinco bits por destino habría \(2^{100}\approx1.27\times10^{30}\) cadenas, y casi ninguna sería una ruta válida. Con permutaciones se busca solo entre \(19!\approx1.22\times10^{17}\) rutas, todas válidas.
+
 **Transición.** “Ya conocemos los datos y cómo se representa una ruta. Ahora veremos cómo calificarla y elegir padres para producir candidatos nuevos.”
 
 
 ## Persona 2 · Fitness, selección y cruzamiento
 
-**Responsabilidad:** explicar cómo se comparan y combinan los candidatos. Diapositivas 5–8. Este bloque tiene menos slides porque concentra la normalización, la función objetivo y el ejemplo de COX.
+**Responsabilidad:** explicar cómo se comparan y combinan los candidatos. Diapositivas 5–9. Este bloque tiene menos slides porque concentra la normalización, la función objetivo y el ejemplo de COX.
 
 ### Diapositiva 5 · Fitness
 
@@ -248,20 +252,82 @@ P(D=\delta)=\frac{(\ell-\delta)\binom{\delta-1}{o-2}}{\binom{\ell}{o}},
 
 Hay \(\ell-\delta\) ubicaciones para los extremos y \(\binom{\delta-1}{o-2}\) formas de ubicar los demás museos entre ellos. El denominador cuenta todos los conjuntos de posiciones posibles. Para tres museos juntos, \(o=3\) y \(\delta=2\): en Lima \(17/969\approx1.75\,\%\); en Estambul \(9/165\approx5.45\,\%\). Es la probabilidad de agrupación en cualquier orden, no de mejora ni de conservación por COX.
 
+**Lo que ambos padres comparten.** “Si los dos padres visitan A antes que B, el hijo también. Cuando A y B caen en el mismo extremo, el hijo copia el orden del otro padre; en cualquier otro caso mantiene el del suyo. Como los dos órdenes coinciden, no se pierde.”
+
 **Por qué conserva la validez.** Izquierda, centro y derecha contienen conjuntos disjuntos que reúnen todos los destinos. COX solo reordena los extremos y copia el centro: cada ID sigue apareciendo una vez. Como ambos padres empiezan en el mismo destino, ese gen conserva el primer lugar. Los tres museos del centro mantienen sus posiciones, su orden y sus dos tramos internos; las conexiones entre bloques pueden cambiar.
 
 **Precisión de la fuente.** Goldberg p. 175, PDF 193, resume a Frantz. La expresión impresa usa un ancho inclusivo y muestra C(ℓ,δ) en el denominador, que no normaliza en general. Mostramos una derivación de conteo explícita con D = última − primera y denominador C(ℓ,o), no una transcripción literal. El desplegable de la diapositiva explica la adaptación. Las pp. 177–179 exigen analizar los esquemas y la supervivencia según cada operador; no prueban mejora de COX. El artículo describe COX en pp. 18–20.
 
 **Cuidado.** La población seleccionada no es una permutación uniforme. La fórmula es una referencia combinatoria para comprender agrupaciones; preservar un bloque tampoco garantiza que sea beneficioso. El fitness evalúa el hijo y el reemplazo decide si sobrevive.
 
-**Transición.** “Ya podemos elegir padres y obtener dos hijos válidos. Falta observar cómo mutan, quiénes sobreviven y qué permiten concluir los resultados.”
+**Transición.** “Vimos qué conserva COX. Ahora calculamos con qué probabilidad conserva una parte concreta de la ruta.”
+
+### Diapositiva 9 · Supervivencia de esquemas con COX
+
+**Idea para abrir.** «Un esquema es una parte de la ruta: ciertos destinos en ciertas posiciones. Lo que calculamos ahora es la probabilidad de que esa parte pase intacta al hijo. No calculamos si el hijo es mejor. Eso recién se sabe al evaluar su fitness, y el reemplazo decide si se queda».
+
+**Goldberg y Lingle.** «En 1985, Goldberg y Lingle propusieron PMX para cruzar permutaciones como las del problema del viajante. Dos cortes delimitan un tramo. En ese tramo, emparejan los elementos de ambos padres posición por posición. Esos pares indican los intercambios con los que construyen hijos que siguen siendo permutaciones. También introducen los esquemas de ordenación. Un esquema dice qué destinos tienen que ocupar determinadas posiciones. Llamo \(H\) al conjunto de rutas que cumplen esa regla. Si una ruta tiene cada destino exigido en su posición, pertenece a \(H\). Las demás posiciones se pueden completar con los destinos restantes». [Artículo original, pp. 155–157](https://gpbib.cs.ucl.ac.uk/icga/icga1985-ocr.pdf#page=162).
+
+**Los tres casos de PMX.** «En la página 157 se preguntan si un esquema sobrevive al cruce. Miran dónde queda respecto al tramo. Usan \(W\) por *within* para el caso interior, \(O\) por *outside* para el caso exterior y \(C\) por *cut* cuando un corte atraviesa el esquema. La letra \(S\) representa la supervivencia. Multiplican la probabilidad de cada caso por la probabilidad de supervivencia en ese caso, y suman. Para cadenas largas estiman los aportes del interior y del exterior. Tratan como muy pequeña la supervivencia si el esquema queda cortado». [Artículo original, p. 157](https://gpbib.cs.ucl.ac.uk/icga/icga1985-ocr.pdf#page=164).
+
+**El paso de PMX a COX.** «En AtlasGA recuperamos la pregunta del caso \(W\). ¿Cuándo quedan todas las posiciones que exige el esquema dentro del tramo heredado? Fijemos dos rutas de los mismos \(n\) destinos. El padre \(p\) cumple el esquema \(H\) y \(q\) es su pareja. Llamemos \(h\) al hijo que copia el centro de \(p\), antes de mutar. Los cortes son \(a\) y \(b\). El código copia el segmento \(\texttt{p[a:b]}\) y reordena los dos extremos según la pareja. Como el extremo izquierdo conserva su tamaño, el centro sigue en las posiciones \(a+1\) a \(b\) al contar desde uno. Si \(u\) y \(v\) son la primera y la última posición fijada, basta con que \(a<u\) y \(b\ge v\). Cada destino exigido conserva su casilla». [Implementación de COX en AtlasGA](https://github.com/thsergitox/atlas-ga-lima/blob/main/python/operators.py#L14-L23).
+
+**La cota.** «Ahora \(W\) reúne los cortes que garantizan la supervivencia en COX. Llamamos \(S\) al evento de que el hijo cumpla \(H\). En símbolos, \(h\in H\) se lee “el hijo pertenece a \(H\)”. Todo corte de \(W\) pertenece a \(S\), así que \(P(S)\) es al menos \(P(W)\). Los demás cortes podrían conservar el esquema si el reordenamiento deja intactas las posiciones exigidas. Su aporte quedaría por encima de la cota».
+
+**El sorteo del programa.** «Para calcular \(P(W)\), primero miramos cómo sortea nuestro código. Para \(a\) hay \(n-3\) opciones. Una vez elegido \(a\), para \(b\) hay \(n-1-a\) opciones. Fíjense en que ese número depende de \(a\). Qué cortes sirven se lee en la condición anterior. Conservamos los \(a\) menores que \(u\). Para cada uno, los \(b\) desde \(v\) hasta \(n-1\) cubren el esquema. Son \(n-v\) valores. Sumamos sus probabilidades para obtener la cota».
+
+**Ejemplo y cierre.** «En Lima hay 20 destinos. Supongamos que queremos conservar los destinos que visitamos en las posiciones 7 y 9. La posición 8 queda libre en el esquema. Con \(a=6\) y \(b=9\) se copian las tres casillas del centro, así que el hijo conserva las dos que exigimos. Esto funciona con los destinos que tenga el padre en esas posiciones. Siguiendo la idea de Goldberg y Lingle, identificamos el caso favorable y calculamos su probabilidad, que aquí es de al menos 21,76 %, con el operador y el sorteo de AtlasGA».
+
+#### Fórmulas para preparar la exposición
+
+En PMX, la partición de Goldberg y Lingle da la siguiente identidad. La barra en \(P(S\mid W)\) se lee «dado que», así que la expresión pregunta por la probabilidad de supervivencia cuando el esquema queda dentro del tramo. El término \(P(S\mid C)P(C)\) se omite en su estimación posterior.
+
+\[
+P(S)=P(S\mid W)P(W)+P(S\mid O)P(O)+P(S\mid C)P(C).
+\]
+
+En COX, \(W\) es un subconjunto de \(S\). Por eso \(S\) se divide entre los cortes de \(W\) y los cortes que conservan el esquema fuera de \(W\). La identidad vale incluso si \(W\) es imposible.
+
+\[
+\begin{aligned}
+P(S)&=P(W)+P(S\cap W^c)\\
+&\ge P(W).
+\end{aligned}
+\]
+
+Para toda longitud \(n\ge 4\) y todo esquema con al menos una posición fijada además del inicio común, la cota resulta de sumar el peso de los pares de cortes que cubren el esquema.
+
+\[
+\begin{aligned}
+P(a,b)&=\frac{1}{(n-3)(n-1-a)},\\
+P(S)&\ge P(W)=
+\frac{n-v}{n-3}\sum_{a=2}^{\min(u-1,n-2)}\frac{1}{n-1-a}.
+\end{aligned}
+\]
+
+En el ejemplo, \(u=7\) y \(v=9\). El intervalo para \(a\) va de 2 a 6. Para cada \(a\), los 11 valores \(b=9,\ldots,19\) cubren el esquema, y la cota resulta \(\tfrac{11}{17}\left(\tfrac1{17}+\tfrac1{16}+\tfrac1{15}+\tfrac1{14}+\tfrac1{13}\right)\approx 21{,}76\,\%\). El par \((6,9)\) ilustra uno de esos casos.
+
+#### Preguntas de defensa
+
+**¿Esto mide si el cruce es apto?** No. Mide si una parte de la ruta se hereda en su sitio. Un esquema que sobrevive puede ser bueno o malo, y la aptitud del hijo se conoce al evaluarlo.
+
+**¿Qué parte viene del artículo?** El esquema de posiciones absolutas y la partición por ubicación respecto al tramo vienen de Goldberg y Lingle, pp. 156–157. Para COX probamos qué condición garantiza la copia, agrupamos los casos restantes y usamos las probabilidades de los cortes de nuestro código. [Fuente original](https://gpbib.cs.ucl.ac.uk/icga/icga1985-ocr.pdf#page=163).
+
+**¿Por qué la posición 8 queda libre si COX la copia?** El esquema impone dos restricciones. La posición 8 queda entre ambas y se copia con el bloque en este caso. Su contenido puede variar entre rutas que cumplen el mismo esquema. El orden del esquema es 2 y su longitud definitoria es \(9-7=2\).
+
+**¿Por qué es una cota?** Solo contamos los cortes que cubren todas las posiciones fijadas. Para obtener la supervivencia exacta de una pareja habría que examinar los hijos producidos por los demás cortes y añadir el peso de los que también cumplen \(H\). Si la suma queda vacía o \(v=n\), el caso interior aporta cero. Si el esquema solo exige el inicio común, todas las rutas válidas lo satisfacen.
+
+**¿Qué significa para el fitness?** La demostración mide la conservación de posiciones en el hijo de COX antes de mutar. La mejora del mejor fitness de la población se demuestra en la diapositiva 12 con el reemplazo elitista. Para una afirmación sobre la supervivencia durante toda una generación habría que incorporar selección, mutación y reemplazo.
+
+**Transición.** “Ya sabemos qué hereda el hijo. Falta observar cómo muta, quiénes sobreviven en la población y qué permiten concluir los resultados.”
+
 
 
 ## Persona 3 · Mutación, evolución y resultados
 
-**Responsabilidad:** completar el ciclo, demostrar cambios de ruta y cerrar con evidencia y límites. Diapositivas 9–14. Hay más slides porque varias son breves; el tiempo se concentra en mutación y comparación.
+**Responsabilidad:** completar el ciclo, demostrar cambios de ruta y cerrar con evidencia y límites. Diapositivas 10–16. Hay más slides porque varias son breves; el tiempo se concentra en mutación y comparación.
 
-### Diapositiva 9 · Mutación
+### Diapositiva 10 · Mutación
 
 **En pantalla.** Ver matriz, selector de \(\mu\), probabilidad de activar una fila y Siguiente intercambio. Relacionar los genes intercambiados con los tramos de colores; las conexiones anteriores quedan grises discontinuas.
 
@@ -285,7 +351,7 @@ Hay diez filas candidatas en Estambul y dieciocho en Lima. Los swaps se aplican 
 
 **Cuidado.** μ = 0.9 no significa 90 % de swaps por gen. Con μ = 0.1 la mutación casi nunca actúa para estos tamaños: es una particularidad del código revisado. Un sorteo sin filas activas deja la ruta intacta; no se fabrica un cambio para la animación.
 
-### Diapositiva 10 · Reemplazo
+### Diapositiva 11 · Reemplazo
 
 **En pantalla.** Cien padres más cien hijos, doscientos candidatos y cien supervivientes.
 
@@ -297,62 +363,13 @@ P_{t+1}=\operatorname{Top}_{100}(P_t\uplus O_t),\qquad f^*_{t+1}\ge f^*_t.
 
 El símbolo de unión con multiplicidad recuerda que el código concatena listas y permite duplicados. **Cuidado:** conservar la mejor aptitud no conserva necesariamente diversidad ni demuestra un óptimo global.
 
-### Diapositiva 11 · Evolución
+### Diapositiva 12 · Convergencia
 
-**En pantalla.** Gráfica, reproducción y selector de generación. El mapa y las métricas corresponden a la ruta guardada de ese paso.
+**Versión corta, siguiendo los cuatro pasos de la pantalla.** “Primero, todo hijo es una ruta válida, porque COX y la mutación solo cambian el orden. Segundo, el mejor fitness nunca baja, porque los padres compiten con sus hijos. Tercero, en algún momento se estabiliza, porque hay una cantidad finita de rutas y no puede subir para siempre. Cuarto, se estabiliza en un óptimo local. Si intercambiar dos destinos vecinos mejora la mejor ruta, siempre hay una probabilidad positiva de que el algoritmo lo haga. Esa ruta puede ganar el torneo, los cortes pueden devolver un hijo idéntico a ella y la mutación puede hacer justo ese intercambio. Óptimo local no es óptimo global. Puede existir una ruta mejor que exija varios cambios a la vez.”
 
-**Decir.** “Recorremos una ejecución Python real que ya está guardada. En Estambul original, el mejor fitness pasa aproximadamente de 0.073 a 0.129 y llega pronto a una meseta. Eso indica ausencia de mejoras encontradas durante esos pasos, no que hayamos probado todas las rutas.”
+El texto que sigue desarrolla cada paso y sirve para responder preguntas.
 
-\[
-f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
-\]
-
-**Cuidado.** La curva no se inventa en JavaScript ni representa entrenamiento de una red neuronal. La no disminución se explica por el reemplazo elitista. Las demostraciones interactivas de operadores pueden producir ejemplos distintos de la corrida guardada.
-
-### Diapositiva 12 · Resultado y comparación
-
-**En pantalla.** Mejor inicial/Mejor encontrada. En Estambul ORS, abrir Paper vs ORS y señalar la nota que evalúa ambas rutas bajo las mismas matrices.
-
-**Decir.** “Primero comparamos el mejor individuo inicial con el mejor encontrado en cada corrida, usando sus propios datos. La inicial de Lima excede el presupuesto y tiene fitness negativo. Para comparar fuentes en Estambul tomamos las dos rutas finales y las reevaluamos bajo las mismas D/T de ORS y la misma C histórica.”
-
-| Caso, dentro de su propia corrida | Fitness inicial → final | Distancia (km) | Tiempo (min) | Costo local |
-|---|---|---|---|---|
-| Estambul original | 0.0727 → 0.1288 | 115 → 87 | 204 → 149 | 1126 → 854 TL |
-| Estambul ORS | 0.0792 → 0.1459 | 112.0 → 82.0 | 149.7 → 108.5 | 1126 → 829 TL históricos |
-| Lima ORS | −0.0016 → 0.0275 | 116.1 → 75.0 | 189.0 → 139.0 | 367.2 → 273.2 soles simulados |
-
-**Comparación común.** La ruta encontrada con datos originales mide 83.34 km y 111.94 min al evaluarla con ORS; la encontrada con ORS mide 81.98 km y 108.51 min. Sus costos históricos son 854 y 829 TL. Estas cifras describen dos rutas guardadas.
-
-**Cuidado.** Son corridas aleatorias con fechas y proveedores diferentes. No prueban que ORS sea mejor, que cambiar la fuente cause la mejora ni que se alcanzó el óptimo. Tampoco se comparan directamente los fitness de Lima y Estambul, porque difieren tamaño, moneda, presupuesto y normalizadores. Para investigar superioridad harían falta repeticiones controladas y análisis de variabilidad.
-
-### Diapositiva 13 · Código y ejecución en vivo
-
-**En pantalla.** Código Python completo a la izquierda. A la derecha: controles, explicación del paso, posiciones del cromosoma, fitness y mapa. La casilla pequeña es la posición de visita y el número grande es el ID del destino; un museo no cambia de coordenadas cuando se reordena la ruta.
-
-**Decir.** “Ahora ejecutaremos el algoritmo. El primer clic inicializa cien rutas: conserva el inicio y baraja los destinos restantes. El segundo evalúa sus tres matrices, calcula el fitness y ordena la población. Las líneas resaltadas muestran la función que corresponde a esa operación. No estamos mostrando una animación prefabricada: el estado se calcula aquí, con los datos del caso seleccionado.”
-
-**Demostrar el orden.** Pulsar de nuevo para el torneo: se sortean veinte candidatos y se eligen dos planes distintos. El siguiente paso aplica COX y muestra el primer hijo comparado con su padre; el centro dorado permanece intacto. Se repite selección y cruce para cincuenta parejas. Solo después se mutan los cien descendientes, se evalúan y se reemplaza la población con Top₁₀₀ de los doscientos candidatos. La etiqueta de pareja o hijo indica en qué repetición estamos: no confundimos una operación con una generación completa.
-
-**Decir al ejecutar todo.** “Este botón continúa desde el estado actual hasta cien generaciones. Podemos pausarlo sin volver a sortear los pasos anteriores. La curva azul muestra la mejor aptitud y la verde discontinua el promedio, desde la evaluación inicial en la generación cero. Su forma proviene de los cálculos. Si se aplana, lo observamos; no lo imponemos. El mejor valor y el promedio no disminuyen por el reemplazo elitista, aunque cada hijo pueda empeorar.”
-
-**Distinguir los entornos.** El panel muestra el archivo Python íntegro y descargable, pero el cálculo interactivo utiliza un motor JavaScript equivalente que se ejecuta localmente. El laboratorio genera una población nueva; `python3 algorithm.py experiment.json` carga la población inicial guardada del JSON. Ambos respetan el mismo orden de operadores y función objetivo, pero sus generadores aleatorios y poblaciones de partida pueden diferir. No se afirma igualdad de resultados ni reproducción exacta de la traza guardada de la diapositiva 11.
-
-**Cuidado.** Reiniciar prepara una nueva corrida; Paso a paso realiza su inicialización. No se fija semilla ni se alteran las matrices. Una meseta en cien generaciones no demuestra un óptimo global. Terminada la ejecución, relacionar el reemplazo con la prueba de la diapositiva 15 y la conservación del centro con la diapositiva 16.
-
-### Diapositiva 14 · Fuentes y límites
-
-**En pantalla.** Artículo, repositorio original, port Python, procedencia y descargas CSV/GeoJSON/JSON.
-
-**Decir.** “Nuestro aporte es una implementación explicable y una adaptación de datos. Conectamos el artículo y su código con matrices verificables, geometrías y demostraciones. Los operadores y el planteamiento se atribuyen a sus autores. Conservamos el caso original para distinguirlo de nuestras nuevas adquisiciones.”
-
-**Transición al cierre matemático.** “El tiempo de traslado no incluye visitas; el costo de Lima es simulado y el de Estambul es histórico. Con estas condiciones claras, terminamos demostrando qué conserva el algoritmo y cuándo mejora el fitness.”
-
-
-## Guion ampliado de cierre · Demostración del fitness
-
-### Diapositiva 15 · Conservar lo mejor y mejorar cuando aparece una ruta superior
-
-**En pantalla.** Mostrar la regla de reemplazo, la igualdad del mejor fitness, la ganancia y la tabla de ejemplos. Este cierre amplía el bloque de la Persona 3; su duración se puede ensayar por separado. Los valores de la tabla son didácticos. La fuente del principio elitista es Goldberg (1989), página impresa 115, página 133 del PDF, apartado “De Jong and Function Optimization”. La demostración siguiente se adapta al código de Atlas; no es una transcripción de una ecuación del libro.
+**En pantalla.** Mostrar los cuatro pasos, la regla de reemplazo y la tabla de ejemplos. Abrir los apartados formales solo si los piden. Los valores de la tabla son didácticos. La fuente del principio elitista es Goldberg (1989), página impresa 115, página 133 del PDF, apartado “De Jong and Function Optimization”. La demostración siguiente se adapta al código de Atlas; no es una transcripción de una ecuación del libro.
 
 “En esta diapositiva queremos responder una pregunta concreta: ¿qué podemos demostrar sobre el fitness a medida que avanza nuestro algoritmo? Nuestro objetivo es encontrar un orden de visita con una evaluación cada vez mayor. Cada individuo es una ruta completa que contiene todos los destinos una sola vez y mantiene el lugar de inicio. La función \(F(x)\) asigna una puntuación a la ruta \(x\), considerando el presupuesto, el costo de los traslados, la distancia y el tiempo normalizados. Durante una ejecución mantenemos las mismas matrices, el mismo presupuesto y la misma función de evaluación. Esto es necesario para comparar generaciones: si cambiáramos la regla con la que calificamos las rutas, dos puntuaciones de momentos distintos ya no tendrían el mismo significado. La propiedad que vamos a demostrar se refiere al mejor fitness de la población.”
 
@@ -368,17 +385,17 @@ f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
 
 “Veamos la tabla con valores didácticos. Si el mejor padre tiene fitness \(0.10\) y el mejor hijo alcanza \(0.12\), el nuevo mejor será \(0.12\) y la ganancia será \(0.02\). Si el mejor padre tiene \(0.10\) y los hijos solo llegan a \(0.08\), la nueva población conserva un individuo con \(0.10\), de modo que no hay retroceso. El tercer ejemplo muestra por qué esto también funciona con números negativos: pasar de \(-0.02\) a \(-0.01\) constituye una mejora de \(0.01\), porque \(-0.01\) es mayor. Estos ejemplos explican la regla; no son resultados adicionales de nuestra corrida. La prueba conserva el mejor valor, aunque un individuo particular pueda empeorar al cruzarse o mutar.”
 
-“Podemos dar un paso más y hablar de mejora esperada, pero tenemos que declarar una condición. Dado todo el estado actual del algoritmo, incluyendo la población y la tasa de mutación vigente, sea \(\varepsilon>0\) una ganancia de referencia. La letra griega épsilon, \(\varepsilon\), representa cuánto exigimos superar al mejor fitness actual. Sea \(q_t\) la probabilidad de que los operadores generen al menos un hijo con fitness mayor o igual que \(b_t+\varepsilon\). El subíndice \(t\) recuerda que esa probabilidad puede cambiar entre generaciones. No hemos calculado un valor de \(q_t\) para nuestra corrida ni lo suponemos positivo para toda población. Tampoco es la tasa de mutación \(\mu\), ni la probabilidad \(\mu^n\) de activar una fila de intercambios.”
+“Podemos dar un paso más y hablar de mejora esperada, pero tenemos que declarar una condición. Dado todo el estado actual del algoritmo, incluyendo la población y la tasa de mutación vigente, sea \(\varepsilon>0\) una ganancia de referencia. La letra griega épsilon, \(\varepsilon\), representa cuánto exigimos superar al mejor fitness actual. Sea \(q_t\) la probabilidad de que los operadores generen al menos un hijo con fitness mayor o igual que \(b_t+\varepsilon\). El subíndice \(t\) recuerda que esa probabilidad puede cambiar entre generaciones. No hemos calculado un valor de \(q_t\) para nuestra corrida ni lo suponemos positivo para toda población; sí lo es mientras un intercambio vecino mejore la mejor ruta. Tampoco es la tasa de mutación \(\mu\), ni la probabilidad \(\mu^n\) de activar una fila de intercambios.”
 
 “Con esas definiciones, la expresión \(\mathbb E[\Delta b_t\mid\text{estado actual}]\ge q_t\varepsilon\) se entiende por dos casos. El símbolo \(\mathbb E\) representa una esperanza matemática: el promedio probabilístico de la ganancia sobre las posibles continuaciones del estado actual. La barra vertical significa ‘condicionado al estado actual’. En el evento favorable, cuya probabilidad es \(q_t\), la ganancia es al menos \(\varepsilon\). Fuera de ese evento, la ganancia sigue siendo al menos cero gracias al elitismo. Si llamamos \(I_t\) al indicador que vale uno cuando ocurre ese evento y cero cuando no ocurre, tenemos \(\Delta b_t\ge\varepsilon I_t\). Al tomar esperanza condicional, el promedio de ese indicador es precisamente \(q_t\), y queda la cota \(q_t\varepsilon\). Si \(q_t>0\) y \(\varepsilon>0\), ese producto es positivo y la mejora esperada también lo es. Es una conclusión condicional; no permite afirmar que cada ejecución mejore en cada generación.”
 
-“Nuestra conclusión es que el algoritmo conserva la mejor puntuación alcanzada y la aumenta cuando descubre un descendiente superior. COX y la mutación aportan candidatos; la evaluación determina su calidad y el reemplazo elitista conserva las mejoras. El principio de conservación se apoya en Goldberg y la igualdad se demuestra a partir del reemplazo que ejecuta nuestro código. La curva puede quedarse constante porque no apareció una alternativa superior, y esa meseta no demuestra por sí misma que se haya alcanzado el óptimo global. Podemos defender matemáticamente la no disminución del mejor fitness y describir exactamente cuándo ocurre una mejora estricta; para garantizar que se llegará al óptimo harían falta condiciones adicionales de exploración que aquí no estamos suponiendo.”
+“Nuestra conclusión es que el algoritmo conserva la mejor puntuación alcanzada y la aumenta cuando descubre un descendiente superior. COX y la mutación aportan candidatos; la evaluación determina su calidad y el reemplazo elitista conserva las mejoras. El principio de conservación se apoya en Goldberg y la igualdad se demuestra a partir del reemplazo que ejecuta nuestro código. La curva puede quedarse constante porque no apareció una alternativa superior, y esa meseta no demuestra por sí misma que se haya alcanzado el óptimo global. Podemos defender matemáticamente la no disminución del mejor fitness y describir exactamente cuándo ocurre una mejora estricta; para garantizar que se llegará al óptimo global harían falta condiciones adicionales de exploración que aquí no estamos suponiendo.”
 
-### Ampliación formal · Hipótesis, dominación y convergencia
+#### Ampliación formal · Hipótesis, dominación y convergencia
 
 La notación numérica siguiente ilustra Lima (n = 20, s = 1); en la web se adapta al caso seleccionado. Las demostraciones valen para cualquier n y N que satisfagan las hipótesis. Las fórmulas son deducciones para el programa; Goldberg p. 115 respalda el principio elitista.
 
-#### Hipótesis: dominio finito y una evaluación fija
+##### Hipótesis: dominio finito y una evaluación fija
 
 Una ruta es una permutación de 20 destinos con inicio 1. Las matrices y B no cambian. Exigimos B, Dmáx y Tmáx positivos y A(x) > 0 en toda ruta admitida; así F(x) es real y finito, aunque pueda ser negativo.
 
@@ -398,7 +415,7 @@ A(x)=\frac{D(x)}{D_{\max}}+\frac{T(x)}{T_{\max}}>0,\quad F(x)=\frac{1-C(x)/B}{A(
 
 𝔖ₙ es el conjunto de permutaciones; Ωₛ, las que empiezan en s. 𝒱 es el conjunto finito de valores posibles de fitness. No se exige F(x) ≥ 0.
 
-#### Prueba: dominación de cada posición y del promedio
+##### Prueba: dominación de cada posición y del promedio
 
 Ordenemos los N = 100 fitness de los padres como r₁ ≥ ⋯ ≥ r_N. N es el tamaño de población; n es la cantidad de destinos. Llamemos zᵢ al i-ésimo mayor fitness de los supervivientes. Toda suma sobre Pₜ ⊎ Oₜ cuenta las ocurrencias con multiplicidad, incluidas las rutas repetidas.
 
@@ -426,7 +443,7 @@ b_{t+1}=\max(b_t,y_t),\qquad\Delta b_t=(y_t-b_t)_+
 
 bₜ = r₁, cₜ = r_N y yₜ es el mejor hijo. (u)₊ = max(0,u). Si yₜ > cₜ, reemplazar al peor padre por ese hijo ya aumenta la suma y Top_N no puede hacerlo peor. Si yₜ ≤ cₜ, los N padres siguen siendo una selección óptima y la suma no cambia. El promedio puede mejorar sin que cambie el máximo; la identidad de las rutas también puede cambiar.
 
-#### Esperanza: identidad exacta y condición de mejora
+##### Esperanza: identidad exacta y condición de mejora
 
 ℱₜ representa toda la información disponible antes de generar los hijos: población, matrices, presupuesto y tasa de mutación vigente. Yₜ es el mejor fitness de los hijos como variable aleatoria; yₜ es su valor observado. Condicionamos a ℱₜ para no suponer una probabilidad fija entre generaciones.
 
@@ -448,9 +465,9 @@ q_t(\varepsilon)=P(Y_t\ge b_t+\varepsilon\mid\mathcal F_t),\quad I_t=\mathbf1_{\
 \Delta b_t\ge\varepsilon I_t\ \Longrightarrow\ \mathbb E[\Delta b_t\mid\mathcal F_t]\ge\varepsilon q_t(\varepsilon)
 \]
 
-Iₜ vale 1 si ocurre ese evento y 0 en otro caso. La esperanza del indicador, condicionada a ℱₜ, es qₜ(ε). La cota es estrictamente positiva si qₜ(ε) > 0. Esa accesibilidad no está demostrada para toda población; qₜ no es μ ni μⁿ.
+Iₜ vale 1 si ocurre ese evento y 0 en otro caso. La esperanza del indicador, condicionada a ℱₜ, es qₜ(ε). La cota es estrictamente positiva si qₜ(ε) > 0. El apartado del óptimo local muestra una situación en la que qₜ(ε) > 0; no vale para toda población. qₜ no es μ ni μⁿ.
 
-#### Convergencia: qué se demuestra y qué queda abierto
+##### Convergencia: qué se demuestra y qué queda abierto
 
 Si prolongáramos el ciclo indefinidamente, el mejor valor sería no decreciente, acotado por F* y perteneciente al conjunto finito 𝒱. Por ello solo puede experimentar un número finito de aumentos estrictos. En cada trayectoria termina siendo constante, aunque no conocemos de antemano la generación de estabilización.
 
@@ -470,61 +487,76 @@ b_t\le b_{t+1}\le F^*,\quad b_t\in\mathcal V,\quad |\mathcal V|\le(n-1)!
 
 T puede depender de la trayectoria aleatoria. La cota cuenta aumentos estrictos, no generaciones de espera. Estas son deducciones para nuestro reemplazo; Goldberg p. 115 aporta el principio de conservación elitista, no una prueba específica de COX.
 
+##### Óptimo local: por qué puede dar el paso que falta
 
-## Guion ampliado de cierre · Supervivencia de esquemas con COX
+Sea r la mejor ruta y supongamos que intercambiar las posiciones i e i + 1 la mejora, con 2 ≤ i ≤ n − 1. En una misma generación pueden coincidir tres eventos: r gana un torneo, los cortes son a = 2 y b = n − 1, y la mutación activa solo la fila i.
 
-### Diapositiva 16 · Guion oral de unos tres minutos
-
-**Goldberg y Lingle.** «En 1985, Goldberg y Lingle propusieron PMX para cruzar permutaciones como las del problema del viajante. Dos cortes delimitan un tramo. En ese tramo, emparejan los elementos de ambos padres posición por posición. Esos pares indican los intercambios con los que construyen hijos que siguen siendo permutaciones. También introducen los esquemas de ordenación. Un esquema dice qué destinos tienen que ocupar determinadas posiciones. Llamo \(H\) al conjunto de rutas que cumplen esa regla. Si una ruta tiene cada destino exigido en su posición, pertenece a \(H\). Las demás posiciones se pueden completar con los destinos restantes». [Artículo original, pp. 155–157](https://gpbib.cs.ucl.ac.uk/icga/icga1985-ocr.pdf#page=162).
-
-**Los tres casos de PMX.** «En la página 157 se preguntan si un esquema sobrevive al cruce. Miran dónde queda respecto al tramo. Usan \(W\) por *within* para el caso interior, \(O\) por *outside* para el caso exterior y \(C\) por *cut* cuando un corte atraviesa el esquema. La letra \(S\) representa la supervivencia. Multiplican la probabilidad de cada caso por la probabilidad de supervivencia en ese caso, y suman. Para cadenas largas estiman los aportes del interior y del exterior. Tratan como muy pequeña la supervivencia si el esquema queda cortado». [Artículo original, p. 157](https://gpbib.cs.ucl.ac.uk/icga/icga1985-ocr.pdf#page=164).
-
-**El paso de PMX a COX.** «En AtlasGA recuperamos la pregunta del caso \(W\). ¿Cuándo quedan todas las posiciones que exige el esquema dentro del tramo heredado? Fijemos dos rutas de los mismos \(n\) destinos. El padre \(p\) cumple el esquema \(H\) y \(q\) es su pareja. Llamemos \(h\) al hijo que copia el centro de \(p\), antes de mutar. Los cortes son \(a\) y \(b\). El código copia el segmento \(\texttt{p[a:b]}\) y reordena los dos extremos según la pareja. Como el extremo izquierdo conserva su tamaño, el centro sigue en las posiciones \(a+1\) a \(b\) al contar desde uno. Si \(u\) y \(v\) son la primera y la última posición fijada, basta con que \(a<u\) y \(b\ge v\). Cada destino exigido conserva su casilla». [Implementación de COX en AtlasGA](https://github.com/thsergitox/atlas-ga-lima/blob/main/python/operators.py#L14-L23).
-
-**La cota.** «Ahora \(W\) reúne los cortes que garantizan la supervivencia en COX. Llamamos \(S\) al evento de que el hijo cumpla \(H\). En símbolos, \(h\in H\) se lee “el hijo pertenece a \(H\)”. Todo corte de \(W\) pertenece a \(S\), así que \(P(S)\) es al menos \(P(W)\). Los demás cortes podrían conservar el esquema si el reordenamiento deja intactas las posiciones exigidas. Su aporte quedaría por encima de la cota».
-
-**El sorteo del programa.** «Para calcular \(P(W)\), primero miramos cómo sortea nuestro código. Para \(a\) hay \(n-3\) opciones. Una vez elegido \(a\), para \(b\) hay \(n-1-a\) opciones. Fíjense en que ese número depende de \(a\). Qué cortes sirven se lee en la condición anterior. Conservamos los \(a\) menores que \(u\). Para cada uno, los \(b\) desde \(v\) hasta \(n-1\) cubren el esquema. Son \(n-v\) valores. Sumamos sus probabilidades para obtener la cota».
-
-**Ejemplo y cierre.** «En Lima hay 20 destinos. Supongamos que queremos conservar los destinos que visitamos en las posiciones 7 y 9. La posición 8 queda libre en el esquema. Con \(a=6\) y \(b=9\) se copian las tres casillas del centro, así que el hijo conserva las dos que exigimos. Esto funciona con los destinos que tenga el padre en esas posiciones. Siguiendo la idea de Goldberg y Lingle, identificamos el caso favorable y calculamos su probabilidad con el operador y el sorteo de AtlasGA».
-
-### Fórmulas para preparar la exposición
-
-En PMX, la partición de Goldberg y Lingle da la siguiente identidad. La barra en \(P(S\mid W)\) se lee «dado que», así que la expresión pregunta por la probabilidad de supervivencia cuando el esquema queda dentro del tramo. El término \(P(S\mid C)P(C)\) se omite en su estimación posterior.
+Con esos cortes el hijo es idéntico a r. El extremo izquierdo tiene el inicio y un destino, el derecho tiene un solo destino y el centro se copia: no queda nada que reordenar. La mutación hace entonces el intercambio que mejora.
 
 \[
-P(S)=P(S\mid W)P(W)+P(S\mid O)P(O)+P(S\mid C)P(C).
+P(a=2,\,b=n-1)=\frac1{(n-3)^2},\quad P(\text{solo fila }i)=\mu^n(1-\mu^n)^{n-3}
 \]
-
-En COX, \(W\) es un subconjunto de \(S\). Por eso \(S\) se divide entre los cortes de \(W\) y los cortes que conservan el esquema fuera de \(W\). La identidad vale incluso si \(W\) es imposible.
 
 \[
-\begin{aligned}
-P(S)&=P(W)+P(S\cap W^c)\\
-&\ge P(W).
-\end{aligned}
+p=P(r\text{ gana})\cdot\frac1{(n-3)^2}\cdot\mu^n(1-\mu^n)^{n-3}>0
 \]
-
-Para toda longitud \(n\ge 4\) y todo esquema con al menos una posición fijada además del inicio común, la cota resulta de sumar el peso de los pares de cortes que cubren el esquema.
 
 \[
-\begin{aligned}
-P(a,b)&=\frac{1}{(n-3)(n-1-a)},\\
-P(S)&\ge P(W)=
-\frac{n-v}{n-3}\sum_{a=2}^{\min(u-1,n-2)}\frac{1}{n-1-a}.
-\end{aligned}
+P(\text{no mejorar en }t\text{ generaciones})\le(1-p_{\min})^t\longrightarrow0
 \]
 
-En el ejemplo, \(u=7\) y \(v=9\). El intervalo para \(a\) va de 2 a 6. Para cada \(a\), los 11 valores \(b=9,\ldots,19\) cubren el esquema. El par \((6,9)\) ilustra uno de esos casos.
+pₘᵢₙ es el menor p entre los estados posibles, que son finitos. Con probabilidad 1 se llega a un óptimo local por intercambio vecino. Es una garantía a largo plazo: con n = 20 y μ = 0,1, μⁿ es 10⁻²⁰, y el camino solo es práctico cuando μ sube a 0,9. De las 90 réplicas guardadas en `docs/informe-latex/replicas.csv`, 89 terminaron en un óptimo local de este tipo. Este razonamiento es nuestro; no aparece en Goldberg ni en el artículo.
 
-### Preguntas de defensa
 
-**¿Qué parte viene del artículo?** El esquema de posiciones absolutas y la partición por ubicación respecto al tramo vienen de Goldberg y Lingle, pp. 156–157. Para COX probamos qué condición garantiza la copia, agrupamos los casos restantes y usamos las probabilidades de los cortes de nuestro código. [Fuente original](https://gpbib.cs.ucl.ac.uk/icga/icga1985-ocr.pdf#page=163).
+### Diapositiva 13 · Evolución
 
-**¿Por qué la posición 8 queda libre si COX la copia?** El esquema impone dos restricciones. La posición 8 queda entre ambas y se copia con el bloque en este caso. Su contenido puede variar entre rutas que cumplen el mismo esquema. El orden del esquema es 2 y su longitud definitoria es \(9-7=2\).
+**En pantalla.** Gráfica, reproducción y selector de generación. El mapa y las métricas corresponden a la ruta guardada de ese paso.
 
-**¿Por qué es una cota?** Solo contamos los cortes que cubren todas las posiciones fijadas. Para obtener la supervivencia exacta de una pareja habría que examinar los hijos producidos por los demás cortes y añadir el peso de los que también cumplen \(H\). Si la suma queda vacía o \(v=n\), el caso interior aporta cero. Si el esquema solo exige el inicio común, todas las rutas válidas lo satisfacen.
+**Decir.** “Recorremos una ejecución Python real que ya está guardada. En Estambul original, el mejor fitness pasa aproximadamente de 0.073 a 0.129 y llega pronto a una meseta. Eso indica ausencia de mejoras encontradas durante esos pasos, no que hayamos probado todas las rutas.”
 
-**¿Qué significa para el fitness?** La demostración mide la conservación de posiciones en el hijo de COX antes de mutar. La mejora del mejor fitness de la población se demuestra en la diapositiva 15 con el reemplazo elitista. Para una afirmación sobre la supervivencia durante toda una generación habría que incorporar selección, mutación y reemplazo.
+\[
+f_t^*=\max_{0\le s\le t}\;\max_{x\in P_s}F(x).
+\]
+
+**Cuidado.** La curva no se inventa en JavaScript ni representa entrenamiento de una red neuronal. La no disminución se explica por el reemplazo elitista. Las demostraciones interactivas de operadores pueden producir ejemplos distintos de la corrida guardada.
+
+### Diapositiva 14 · Resultado y comparación
+
+**En pantalla.** Mejor inicial/Mejor encontrada. En Estambul ORS, abrir Paper vs ORS y señalar la nota que evalúa ambas rutas bajo las mismas matrices.
+
+**Decir.** “Primero comparamos el mejor individuo inicial con el mejor encontrado en cada corrida, usando sus propios datos. La inicial de Lima excede el presupuesto y tiene fitness negativo. Para comparar fuentes en Estambul tomamos las dos rutas finales y las reevaluamos bajo las mismas D/T de ORS y la misma C histórica.”
+
+| Caso, dentro de su propia corrida | Fitness inicial → final | Distancia (km) | Tiempo (min) | Costo local |
+|---|---|---|---|---|
+| Estambul original | 0.0727 → 0.1288 | 115 → 87 | 204 → 149 | 1126 → 854 TL |
+| Estambul ORS | 0.0792 → 0.1459 | 112.0 → 82.0 | 149.7 → 108.5 | 1126 → 829 TL históricos |
+| Lima ORS | −0.0016 → 0.0275 | 116.1 → 75.0 | 189.0 → 139.0 | 367.2 → 273.2 soles simulados |
+
+**Comparación común.** La ruta encontrada con datos originales mide 83.34 km y 111.94 min al evaluarla con ORS; la encontrada con ORS mide 81.98 km y 108.51 min. Sus costos históricos son 854 y 829 TL. Estas cifras describen dos rutas guardadas.
+
+**Cuidado.** Son corridas aleatorias con fechas y proveedores diferentes. No prueban que ORS sea mejor, que cambiar la fuente cause la mejora ni que se alcanzó el óptimo. Tampoco se comparan directamente los fitness de Lima y Estambul, porque difieren tamaño, moneda, presupuesto y normalizadores. Para investigar superioridad harían falta repeticiones controladas y análisis de variabilidad.
+
+### Diapositiva 15 · Código y ejecución en vivo
+
+**En pantalla.** Código Python completo a la izquierda. A la derecha: controles, explicación del paso, posiciones del cromosoma, fitness y mapa. La casilla pequeña es la posición de visita y el número grande es el ID del destino; un museo no cambia de coordenadas cuando se reordena la ruta.
+
+**Decir.** “Ahora ejecutaremos el algoritmo. El primer clic inicializa cien rutas: conserva el inicio y baraja los destinos restantes. El segundo evalúa sus tres matrices, calcula el fitness y ordena la población. Las líneas resaltadas muestran la función que corresponde a esa operación. No estamos mostrando una animación prefabricada: el estado se calcula aquí, con los datos del caso seleccionado.”
+
+**Demostrar el orden.** Pulsar de nuevo para el torneo: se sortean veinte candidatos y se eligen dos planes distintos. El siguiente paso aplica COX y muestra el primer hijo comparado con su padre; el centro dorado permanece intacto. Se repite selección y cruce para cincuenta parejas. Solo después se mutan los cien descendientes, se evalúan y se reemplaza la población con Top₁₀₀ de los doscientos candidatos. La etiqueta de pareja o hijo indica en qué repetición estamos: no confundimos una operación con una generación completa.
+
+**Decir al ejecutar todo.** “Este botón continúa desde el estado actual hasta cien generaciones. Podemos pausarlo sin volver a sortear los pasos anteriores. La curva azul muestra la mejor aptitud y la verde discontinua el promedio, desde la evaluación inicial en la generación cero. Su forma proviene de los cálculos. Si se aplana, lo observamos; no lo imponemos. El mejor valor y el promedio no disminuyen por el reemplazo elitista, aunque cada hijo pueda empeorar.”
+
+**Distinguir los entornos.** El panel muestra el archivo Python íntegro y descargable, pero el cálculo interactivo utiliza un motor JavaScript equivalente que se ejecuta localmente. El laboratorio genera una población nueva; `python3 algorithm.py experiment.json` carga la población inicial guardada del JSON. Ambos respetan el mismo orden de operadores y función objetivo, pero sus generadores aleatorios y poblaciones de partida pueden diferir. No se afirma igualdad de resultados ni reproducción exacta de la traza guardada de la diapositiva 13.
+
+**Cuidado.** Reiniciar prepara una nueva corrida; Paso a paso realiza su inicialización. No se fija semilla ni se alteran las matrices. Una meseta en cien generaciones no demuestra un óptimo global. Terminada la ejecución, relacionar el reemplazo con la convergencia de la diapositiva 12 y la conservación del centro con la diapositiva 9.
+
+### Diapositiva 16 · Fuentes y límites
+
+**En pantalla.** Artículo, repositorio original, port Python, procedencia y descargas CSV/GeoJSON/JSON.
+
+**Decir.** “Nuestro aporte es una implementación explicable y una adaptación de datos. Conectamos el artículo y su código con matrices verificables, geometrías y demostraciones. Los operadores y el planteamiento se atribuyen a sus autores. Conservamos el caso original para distinguirlo de nuestras nuevas adquisiciones.”
+
+**Cierre.** “El tiempo de traslado no incluye visitas; el costo de Lima es simulado y el de Estambul es histórico. Con estas condiciones claras, el algoritmo nos da rutas válidas, no pierde la mejor que encuentra y mejora la ruta inicial en los tres casos.”
 
 
 ## Preguntas para defender los datos y las distancias
@@ -599,7 +631,11 @@ No necesariamente. Es una función escalar que combina tres aspectos; una ruta p
 
 ### ¿Por qué no probamos todas las rutas?
 
-Con veinte destinos e inicio fijo hay 19! órdenes. La búsqueda exhaustiva crece factorialmente. El genético explora candidatos mediante selección y variación; sacrifica la garantía de enumerar todo a cambio de una búsqueda acotada. Cien generaciones no garantizan encontrar la mejor ruta existente. Para un caso pequeño podría contrastarse con un método exacto, pero esa validación no se ha incorporado a esta exposición.
+Con veinte destinos e inicio fijo hay 19! órdenes. La búsqueda exhaustiva crece factorialmente. El genético explora candidatos mediante selección y variación; sacrifica la garantía de enumerar todo a cambio de una búsqueda acotada. Cien generaciones no garantizan encontrar la mejor ruta existente. Para saber qué tan cerca quedamos calculamos aparte el óptimo con programación dinámica (`python/exact_optimum.py`).
+
+### ¿Qué tan lejos quedaron del óptimo?
+
+La corrida guardada de Estambul original quedó a 3.76 % del óptimo, la de Estambul ORS lo alcanzó y la de Lima quedó a 45.41 %. En treinta réplicas por caso se llegó al óptimo 1, 12 y 0 veces. En Lima, ir siempre al museo más cercano da un fitness de 0.0444, mejor que el 0.0275 de la corrida guardada, y solo 2 de las 30 réplicas lo superan. En Estambul las 60 réplicas superan a esa regla. Con veinte destinos, la misma población y las mismas generaciones exploran una parte mucho menor del espacio.
 
 ### ¿Por qué COX y no cruzamiento de un punto normal?
 
@@ -619,7 +655,7 @@ Podemos afirmar que añadimos explicación visual, una adaptación a Lima y reco
 
 ### ¿Cómo se haría una comparación más rigurosa?
 
-Mantener constantes lugares, población inicial, presupuesto y costo; medir ambas rutas con matrices comunes; repetir las corridas; reportar mejor, promedio, dispersión y tiempo de ejecución; contrastar con una referencia exacta cuando sea viable. Para estudiar solo el efecto de D/T habría que controlar también la aleatoriedad experimental. Eso es una propuesta de evaluación futura, no un resultado realizado aquí.
+Mantener constantes lugares, población inicial, presupuesto y costo; medir ambas rutas con matrices comunes; repetir las corridas; reportar mejor, promedio, dispersión y tiempo de ejecución; contrastar con una referencia exacta cuando sea viable. Para estudiar solo el efecto de D/T habría que controlar también la aleatoriedad experimental. Aquí se hicieron treinta réplicas por caso desde una población inicial fija y se compararon con el óptimo exacto; aislar el efecto de cada operador queda como trabajo futuro.
 
 ### ¿Qué parte es original de nuestro trabajo?
 

@@ -17,6 +17,7 @@ export function foundation(ctx) {
     <section class="foundation-proof" aria-labelledby="foundation-proof-title">
       <h2 id="foundation-proof-title">Por qué el hijo sigue siendo válido</h2>
       <p>Izquierda, centro y derecha contienen conjuntos disjuntos de IDs. Ordenar cada extremo y copiar el centro conserva exactamente los ${profile.n} destinos y el inicio ${profile.start}.</p>
+      <p><strong>Lo que ambos padres comparten no se pierde.</strong> Si los dos visitan A antes que B, el hijo también. Cuando A y B caen en el mismo extremo, el hijo copia el orden del otro padre; en cualquier otro caso mantiene el del suyo. Los dos órdenes coinciden.</p>
       <p>Se conservan el orden del centro y sus dos tramos internos. Los extremos heredan orden del otro padre; sus nuevas conexiones pueden cambiar el fitness.</p>
       <p class="foundation-limit">COX genera candidatos válidos. La evaluación y el reemplazo deciden cuáles conservar.</p>
     </section>

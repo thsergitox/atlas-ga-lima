@@ -16,11 +16,32 @@ import { fitnessProof } from './fitness-proof-stage.js';
 import { coxProof } from './cox-proof-stage.js';
 
 const $ = selector => document.querySelector(selector);
-const stages = [intro, pipeline, dataset, population, fitness, selection, crossing, foundation, mutation, replacement, evolution, result, completeCode, sources, fitnessProof, coxProof];
+const stages = {
+  problema: intro,
+  pipeline,
+  dataset,
+  poblacion: population,
+  fitness,
+  seleccion: selection,
+  cruce: crossing,
+  'fundamento-cox': foundation,
+  'supervivencia-esquemas': coxProof,
+  mutacion: mutation,
+  reemplazo: replacement,
+  'mejora-fitness': fitnessProof,
+  evolucion: evolution,
+  resultado: result,
+  codigo: completeCode,
+  fuentes: sources
+};
 let lessons = [];
 let index = 0;
 let cleanup = () => {};
 let context;
+
+function lessonIndex(id) {
+  return lessons.findIndex(lesson => lesson.id === id);
+}
 
 function renderFormula(lesson) {
   if (!lesson.formula) return '';
@@ -33,7 +54,7 @@ function renderCopy(lesson) {
   $('#slide-lead').hidden = !lesson.lead;
   const insight = lesson.insight ? `<p class="insight">${lesson.insight}</p>` : '';
   $('#lesson-detail').innerHTML = index === 0
-    ? `<div class="hero-actions"><button class="primary" data-go="1">Comenzar exposición ${svgIcon('arrow')}</button><span>${lessons.length} diapositivas<br> Lima y Estambul</span></div><p class="hero-fact">${context.profile.searchSpace} <span>órdenes posibles con ${context.profile.startName} como inicio</span></p>`
+    ? `<div class="hero-actions"><button class="primary" data-lesson="pipeline">Comenzar exposición ${svgIcon('arrow')}</button><span>${lessons.length} diapositivas<br> Lima y Estambul</span></div><p class="hero-fact">${context.profile.searchSpace} <span>órdenes posibles con ${context.profile.startName} como inicio</span></p>`
     : `${insight}${renderFormula(lesson)}${lesson.formulaCaption ? `<p class="formula-caption">${lesson.formulaCaption}</p>` : ''}`;
   $('#lesson-bottom').innerHTML = lesson.code ? codeBlock(lesson) : lesson.references
     ? `<div class="hero-reference"><span>${lesson.referenceLabel || 'Teoría del reordenamiento y operador aplicado'}</span>${lesson.references.map(reference => `<a href="${reference.url}" target="_blank" rel="noreferrer">${reference.title} ↗</a>`).join('')}</div>`
@@ -71,7 +92,7 @@ function go(nextIndex, focus = false) {
   $('#presentation').className = `presentation slide-${lessons[index].id}`;
   $('#map-title').textContent = index === 0 ? context.profile.city : lessons[index].label + ' · ' + context.profile.shortCity;
   renderCopy(lessons[index]); renderNavigation(); renderNotes();
-  cleanup = stages[index](context) || (() => {});
+  cleanup = stages[lessons[index].id](context) || (() => {});
   history.replaceState(null, '', `?caso=${context.profile.id}#${lessons[index].id}`);
   context.map.dismiss();
   context.map.highlight(null);
@@ -113,10 +134,10 @@ function bindControls() {
     event.target.setAttribute('aria-pressed', show); context.map.labels(show);
   };
   document.addEventListener('click', event => {
-    const target = event.target.closest('[data-go], [data-slide]');
+    const target = event.target.closest('[data-lesson], [data-slide]');
     if (!target) return;
     toggleContents(false);
-    go(+(target.dataset.go ?? target.dataset.slide), true);
+    go(target.dataset.lesson ? lessonIndex(target.dataset.lesson) : +target.dataset.slide, true);
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
@@ -133,7 +154,7 @@ function bindControls() {
     if (event.key.toLowerCase() === 'f') fullscreen();
   });
   window.addEventListener('hashchange', () => {
-    const found = lessons.findIndex(lesson => `#${lesson.id}` === location.hash);
+    const found = lessonIndex(location.hash.slice(1));
     if (found >= 0) go(found);
   });
 }
@@ -159,7 +180,7 @@ async function switchCase(id, initial = false) {
     $('#map-labels').setAttribute('aria-pressed', 'false');
     renderIndex();
     if (initial) {
-      const requested = lessons.findIndex(lesson => `#${lesson.id}` === location.hash);
+      const requested = lessonIndex(location.hash.slice(1));
       index = requested >= 0 ? requested : 0;
     }
     go(index);

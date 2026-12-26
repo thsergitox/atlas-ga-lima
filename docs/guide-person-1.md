@@ -74,4 +74,8 @@ Lima utiliza \(C_{ij}=\max(8,4+2.5D_{ij})\) soles fuera de la diagonal, como hip
 
 **Fórmula y ejemplo.** \(x=(6,\pi_2,\ldots,\pi_{12})\), con la cola una permutación de \(\{1,\ldots,12\}\setminus\{6\}\). Copiar mitades sin cuidado puede producir una ruta inválida: de [1,2,3,4] y [1,4,2,3], unir [1,2] con [2,3] genera [1,2,2,3], repite 2 y omite 4. Por eso necesitaremos operadores que conserven la validez.
 
+**Por qué permutaciones y no binario.** “La representación es por permutación. El factorial es la cantidad de rutas que existen, no el nombre de la representación. Elegimos permutaciones porque buscamos un orden: el cromosoma ya es la ruta y no hay que decodificarlo. En binario, si el destino 4 es 00100 y cambia un bit, pasa a ser 00101, que es el 5; se repite uno y se pierde otro. Con COX y los intercambios solo cambia el orden, así que toda ruta sigue siendo válida.”
+
+Con veinte destinos y cinco bits por destino habría \(2^{100}\approx1.27\times10^{30}\) cadenas, y casi ninguna sería una ruta válida. Con permutaciones se busca solo entre \(19!\approx1.22\times10^{17}\) rutas, todas válidas.
+
 **Transición.** “Ya conocemos los datos y cómo se representa una ruta. Ahora veremos cómo calificarla y elegir padres para producir candidatos nuevos.”

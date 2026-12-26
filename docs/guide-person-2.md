@@ -1,6 +1,6 @@
 ## Persona 2 · Fitness, selección y cruzamiento
 
-**Responsabilidad:** explicar cómo se comparan y combinan los candidatos. Diapositivas 5–8. Este bloque tiene menos slides porque concentra la normalización, la función objetivo y el ejemplo de COX.
+**Responsabilidad:** explicar cómo se comparan y combinan los candidatos. Diapositivas 5–9. Este bloque tiene menos slides porque concentra la normalización, la función objetivo y el ejemplo de COX.
 
 ### Diapositiva 5 · Fitness
 
@@ -108,10 +108,14 @@ P(D=\delta)=\frac{(\ell-\delta)\binom{\delta-1}{o-2}}{\binom{\ell}{o}},
 
 Hay \(\ell-\delta\) ubicaciones para los extremos y \(\binom{\delta-1}{o-2}\) formas de ubicar los demás museos entre ellos. El denominador cuenta todos los conjuntos de posiciones posibles. Para tres museos juntos, \(o=3\) y \(\delta=2\): en Lima \(17/969\approx1.75\,\%\); en Estambul \(9/165\approx5.45\,\%\). Es la probabilidad de agrupación en cualquier orden, no de mejora ni de conservación por COX.
 
+**Lo que ambos padres comparten.** “Si los dos padres visitan A antes que B, el hijo también. Cuando A y B caen en el mismo extremo, el hijo copia el orden del otro padre; en cualquier otro caso mantiene el del suyo. Como los dos órdenes coinciden, no se pierde.”
+
 **Por qué conserva la validez.** Izquierda, centro y derecha contienen conjuntos disjuntos que reúnen todos los destinos. COX solo reordena los extremos y copia el centro: cada ID sigue apareciendo una vez. Como ambos padres empiezan en el mismo destino, ese gen conserva el primer lugar. Los tres museos del centro mantienen sus posiciones, su orden y sus dos tramos internos; las conexiones entre bloques pueden cambiar.
 
 **Precisión de la fuente.** Goldberg p. 175, PDF 193, resume a Frantz. La expresión impresa usa un ancho inclusivo y muestra C(ℓ,δ) en el denominador, que no normaliza en general. Mostramos una derivación de conteo explícita con D = última − primera y denominador C(ℓ,o), no una transcripción literal. El desplegable de la diapositiva explica la adaptación. Las pp. 177–179 exigen analizar los esquemas y la supervivencia según cada operador; no prueban mejora de COX. El artículo describe COX en pp. 18–20.
 
 **Cuidado.** La población seleccionada no es una permutación uniforme. La fórmula es una referencia combinatoria para comprender agrupaciones; preservar un bloque tampoco garantiza que sea beneficioso. El fitness evalúa el hijo y el reemplazo decide si sobrevive.
 
-**Transición.** “Ya podemos elegir padres y obtener dos hijos válidos. Falta observar cómo mutan, quiénes sobreviven y qué permiten concluir los resultados.”
+**Transición.** “Vimos qué conserva COX. Ahora calculamos con qué probabilidad conserva una parte concreta de la ruta.”
+
+{{COX_SURVIVAL}}

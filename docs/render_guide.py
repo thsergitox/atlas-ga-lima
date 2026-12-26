@@ -14,14 +14,15 @@ def assemble_guide():
     parts = [(ROOT / f'docs/guide-person-{i}.md').read_text() for i in range(1, 4)]
     table = ['| Persona | Diapositivas | Texto del bloque | Lectura orientativa |',
              '|---|---|---|---|']
-    for index, (part, slides) in enumerate(zip(parts, ['1–4', '5–8', '9–14']), 1):
-        words = len(re.findall(r'\b\w+\b', re.sub(MATH, '', part, flags=re.S)))
+    for index, (part, slides) in enumerate(zip(parts, ['1–4', '5–9', '10–16']), 1):
+        words = len(re.findall(r'\b\w+\b', re.sub(MATH + r'|\{\{\w+\}\}', '', part, flags=re.S)))
         table.append(f'| Persona {index} | {slides} | {words} palabras | {words / 130:.1f} min |')
     opening = (ROOT / 'docs/guide-opening.md').read_text().replace('{{PRESENTER_LOAD}}', '\n'.join(table))
     proof = (ROOT / 'docs/guide-fitness-proof.md').read_text()
     cox = (ROOT / 'docs/guide-cox-survival.md').read_text()
     questions = (ROOT / 'docs/guide-questions.md').read_text()
-    return '\n\n'.join([opening, *parts, proof, cox, questions])
+    guide = '\n\n'.join([opening, *parts, questions])
+    return guide.replace('{{COX_SURVIVAL}}', cox).replace('{{FITNESS_PROOF}}', proof)
 
 
 def protect_math(source):

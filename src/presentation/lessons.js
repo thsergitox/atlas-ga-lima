@@ -35,9 +35,10 @@ export function getLessons(p) {
       lead: `Cada gen identifica un lugar. Son ${n} genes distintos y el ID ${start} permanece primero.`,
       insight: istanbul ? 'Cargamos las mismas 100 rutas distribuidas en ind.mat. Conservamos exactamente los IDs originales.' : 'Generamos 100 permutaciones válidas; se excluye MALI de la cola antes de mezclarla.',
       formula: String.raw`x=(${start},\pi_2,\ldots,\pi_{${n}}),\quad |\Omega|=${n - 1}!`,
+      formulaCaption: 'Permutación en lugar de binario: la ruta se lee directamente, y COX y la mutación solo cambian el orden. En binario, cambiar un bit podría repetir un destino y perder otro.',
       ...local(istanbul ? 'export_paper.py' : 'operators.py'),
       code: istanbul ? 'raw = loadmat("ind.mat")["ind"]\ninitial = [row["Plan"].ravel().astype(int).tolist()\n           for row in raw.flat]\n# 100 rutas, inicio 6' : 'tail = [i for i in range(1, n + 1)\n        if i != start]\nrandom.shuffle(tail)\npopulation.append([start] + tail)',
-      notes: `Cada ruta tiene exactamente una visita a cada ID de 1 a ${n}. El inicio es ${startName}. Mantener cien candidatos no reduce el espacio combinatorio a cien: es el tamaño de la población exploradora. El initial_pop.py original puede repetir el inicio6 al anteponerlo a una permutación que lo contiene; el ind.mat distribuido sí es válido. Lima evita ese problema excluyendo el inicio de la cola. Estambul carga directamente la población distribuida, comprobada sin duplicados.` },
+      notes: `La representación es por permutación; el factorial es la cantidad de rutas posibles. En binario, si el 4 es 00100 y cambia un bit, pasa a ser 00101, que es el 5: un destino se repite y otro se pierde. Cada ruta tiene exactamente una visita a cada ID de 1 a ${n}. El inicio es ${startName}. Mantener cien candidatos no reduce el espacio combinatorio a cien: es el tamaño de la población exploradora. El initial_pop.py original puede repetir el inicio6 al anteponerlo a una permutación que lo contiene; el ind.mat distribuido sí es válido. Lima evita ese problema excluyendo el inicio de la cola. Estambul carga directamente la población distribuida, comprobada sin duplicados.` },
     { id: 'fitness', label: 'Fitness', title: '¿Qué hace buena\na una ruta?',
       lead: 'Menor distancia y tiempo, con más presupuesto restante. Una aptitud común compara las rutas.',
       insight: `B = ${budget} ${currency}. Normalizamos las matrices completas; el costo se descuenta como fracción del presupuesto.`,
@@ -58,6 +59,7 @@ export function getLessons(p) {
       code: '# Equivalente legible a COX.py\nleft = sorted(p1[:a], key=p2.index)\nright = sorted(p1[b:], key=p2.index)\nh1 = left + p1[a:b] + right\nh2 = copy_order(p2, p1, a, b)',
       notes: 'El oro marca el centro heredado de su propio padre. El extremo izquierdo de p1 conserva sus IDs, pero se ordena según su aparición en p2; el derecho se trata por separado. El hijo2 invierte los padres. No se mezclan los extremos ni se intercambian centros: eso sería otro operador. Los cortes son índices de slicing Python y el centro es [a:b]. Como ambos padres tienen el mismo inicio, este se conserva. Un hijo puede mejorar, empeorar o quedar igual. La notación ord es explicativa y no una ecuación numerada del paper.' },
     foundationLesson(p),
+    coxProofLesson(),
     { id: 'mutacion', label: 'Mutación', title: 'Un intercambio.\nOtro recorrido.',
       lead: 'Una fila activa intercambia dos genes vecinos. Los lugares no se mueven; cambian las conexiones.',
       insight: `La matriz es ${n} × ${n}. Cada una de las ${n - 2} filas candidatas necesita todos sus indicadores verdaderos.`,
@@ -70,6 +72,7 @@ export function getLessons(p) {
       formula: String.raw`P_{t+1}=\operatorname{Top}_{100}(P_t\cup O_t),\quad f^*_{t+1}\geq f^*_t`,
       ...source('GA.py', '130-L150'), code: 'indoff[M]["Fit"] = ObjectFunction(\n    indoff[M]["Plan"], budget)\nind = SortPop(ind + indoff)\nind = ind[:nRoute]',
       notes: 'Cien padres y cien hijos producen doscientos candidatos, de los cuales sobreviven cien. Los bloques son cien rutas, sin atribuirles procedencia no registrada. La curva del mejor histórico es monótona por el elitismo, no porque todos los hijos mejoren. El reemplazo puede reducir diversidad; el algoritmo no elimina automáticamente duplicados.' },
+    fitnessProofLesson(),
     { id: 'evolucion', label: 'Evolución', title: 'Cien generaciones.\nUna traza real.',
       lead: `Recorre una ejecución Python del caso ${p.shortCity}. El mapa y la curva muestran la misma generación.`, insight: paper ? 'Matrices y población originales; resultados de una nueva ejecución, no los de la tabla 7 del artículo.' : `La curva corresponde a una ejecución real con ${n} destinos y presupuesto de ${budget} ${currency}.`,
       formula: String.raw`f^*_t=\max_{0\leq s\leq t}\max_{x\in P_s}f(x)`, ...local('evolution.py'),
@@ -84,8 +87,6 @@ export function getLessons(p) {
       notes: 'El primer paso genera cien rutas válidas con inicio fijo; el segundo evalúa y ordena. Después se alternan torneo y COX para cincuenta parejas, se mutan los cien hijos, se evalúan y se conservan los cien mejores entre padres e hijos. El resaltado indica la función Python equivalente a la operación calculada por el motor JavaScript local; el navegador no interpreta Python. Las posiciones numeradas muestran el orden de visita; los museos conservan sus coordenadas. Ejecutar todo continúa desde el estado actual, Pausar conserva los sorteos ya realizados y Reiniciar prepara una corrida nueva sin semilla. La curva calcula mejor fitness y media desde la generación cero; su meseta es observada, no impuesta. Este laboratorio genera una población nueva; el archivo Python descargado carga la población guardada del JSON. No se promete reproducir la traza histórica ni los mismos números aleatorios.' },
     { id: 'fuentes', label: 'Fuentes y límites', title: 'Paper, código\ny adaptación.',
       lead: 'Cada caso tiene sus datos, su moneda y sus supuestos. La comparación necesita esa distinción.', insight: p.dataNote,
-      notes: `Se conserva el paper de Şehab y Turan, el port de Arbues y sus licencias. Los datos originales .mat y sus hashes están disponibles en Estambul. Lima usa veinte objetos OSM y 380 trayectos de ORS; el costo sigue siendo simulado. Los resultados ORS se distribuyen bajo CC BY-SA 4.0 y su atribución está visible. El GeoJSON permite revisar todas las coordenadas de los trayectos; provenance.json registra fechas, perfil, hash y separaciones entre los puntos de museo y los accesos viales. Leaflet, las fuentes y KaTeX se sirven localmente. El detalle de calles se carga desde OpenStreetMap al navegar; las rutas ORS ya están guardadas. ${context}` },
-    fitnessProofLesson(),
-    coxProofLesson()
+      notes: `Se conserva el paper de Şehab y Turan, el port de Arbues y sus licencias. Los datos originales .mat y sus hashes están disponibles en Estambul. Lima usa veinte objetos OSM y 380 trayectos de ORS; el costo sigue siendo simulado. Los resultados ORS se distribuyen bajo CC BY-SA 4.0 y su atribución está visible. El GeoJSON permite revisar todas las coordenadas de los trayectos; provenance.json registra fechas, perfil, hash y separaciones entre los puntos de museo y los accesos viales. Leaflet, las fuentes y KaTeX se sirven localmente. El detalle de calles se carga desde OpenStreetMap al navegar; las rutas ORS ya están guardadas. ${context}` }
   ];
 }
